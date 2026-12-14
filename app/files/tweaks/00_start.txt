@@ -71,6 +71,8 @@ remove_casdk_app()
   fi
 }
 # Compatibility check falls into 7 groups:
+# 74.00.000-324 ($COMPAT_GROUP=6) *latest supported Gen-6 firmware, rides the v70 paths*
+# 74.00.325+   ($COMPAT_GROUP=7 *unverified, proceed with caution*)
 # 70.00.336+ ($COMPAT_GROUP=7 *Temporary, until tested*)
 # 70.00.XXX ($COMPAT_GROUP=6)
 # 59.00.5XX ($COMPAT_GROUP=5)
@@ -111,6 +113,18 @@ compatibility_check()
       echo 6 && return # v70.00.352 For Integrity check
     else
       echo 7 && return # Past v70.00.352 is unknown and cannot be trusted
+    fi
+  elif [ $_VER -eq 74 ]
+  then
+    # v74 is a later Gen-6 build and shares v70's JCI/Opera tweak paths, so it
+    # reuses COMPAT_GROUP 6. v74.00.324A (NA) is the latest supported firmware.
+    # The build-specific v70 backup-migration routines are gated on CMU_VER so
+    # they never run on a v74 unit (see v70_integrity_check & the rootfs check).
+    if [ $_VER_EXT -le 324 ]
+    then
+      echo 6 && return # v74.00.324A NA - latest supported Gen-6 firmware
+    else
+      echo 7 && return # Past v74.00.324 is unverified, proceed with caution
     fi
   else
     echo 0
@@ -157,7 +171,7 @@ space_check()
       APPS2RESOURCES=1
       TESTBKUPS=1
       KEEPBKUPS=1
-      [ $COMPAT_GROUP -eq 6 ] && v70_integrity_check
+      [ "$CMU_VER" -eq 70 ] && v70_integrity_check
     fi
     if [ $APPS2RESOURCES -eq 1 ]
     then
@@ -267,9 +281,9 @@ v70_integrity_check()
   # if not v70.00.000 - 100 return
   log_message "*************************************************************************"
   log_message "********************** v70 INTEGRITY CHECK BEGIN ************************"
-  if [ $COMPAT_GROUP -ne 6 ] || [ ! -d "${MYDIR}/config_org/v70/" ]
+  if [ "$CMU_VER" -ne 70 ] || [ ! -d "${MYDIR}/config_org/v70/" ]
   then
-    [ $COMPAT_GROUP -ne 6 ] && log_message "**************************** NOT V70 SKIPPING ***************************" \
+    [ "$CMU_VER" -ne 70 ] && log_message "**************************** NOT V70 SKIPPING ***************************" \
     || log_message "*********************** FALBACK FILES UNAVAILABLE ***********************"
     return 1
   fi
@@ -612,7 +626,7 @@ fi
 if [ $COMPAT_GROUP -gt 6 ]
 then
   sleep 2
-  show_message_OK "WARNING! VERSION ${CMU_SW_VER} DETECTED\nAIO COMPATIBILITY HAS ONLY BEEN TESTED UP TO V70.00.352\nIF YOU ARE RUNNING A LATER FW VERSION\n***** USE EXTREME CAUTION!! *****\n***** CONTINUE AT YOUR OWN RISK *****"
+  show_message_OK "WARNING! VERSION ${CMU_SW_VER} DETECTED\nAIO COMPATIBILITY HAS ONLY BEEN VERIFIED UP TO V74.00.324A\nIF YOU ARE RUNNING A LATER FW VERSION\n***** USE EXTREME CAUTION!! *****\n***** CONTINUE AT YOUR OWN RISK *****"
 elif [ $COMPAT_GROUP -ne 0 ]
 then
   if [ $SKIPCONFIRM -eq 1 ]
@@ -623,6 +637,10 @@ then
     show_message_OK "MZD-AIO-TI v.${AIO_VER}\nDetected compatible version ${CMU_SW_VER}\n\n To continue installation choose YES\n To abort choose NO"
   fi
   log_message "=======        Detected compatible version ${CMU_SW_VER}          ======="
+  if [ "$CMU_VER" -eq 74 ]
+  then
+    log_message "===   v74 firmware - running the Gen-6 (v70) tweak paths on v74   ==="
+  fi
 else
   # Removing the comment (#) from the following line will allow MZD-AIO-TI to run with unknown fw versions ** ONLY MODIFY IF YOU KNOW WHAT YOU ARE DOING **
   # show_message_OK "Detected previously unknown version ${CMU_SW_VER}!\n\n To continue anyway choose YES\n To abort choose NO"
