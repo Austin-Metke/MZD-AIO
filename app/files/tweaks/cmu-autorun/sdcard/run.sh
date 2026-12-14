@@ -30,6 +30,11 @@ if [ ${RUN_SSH} = "1" ]; then
   sleep 5
 fi
 
+if [ "${RUN_SSH_ETH:-0}" = "1" ]; then
+  sh ${DIR}/ethernet-ssh/run.sh &
+  sleep 5
+fi
+
 if [ ${RUN_WIFI} = "1" ]; then
   sh ${DIR}/WifiAP-toggle/run.sh &
   sleep 5
@@ -41,6 +46,10 @@ if [ ${RUN_SS} = "1" ]; then
 fi
 
 if [ ${RUN_AA} = "1" ]; then
+  # Pass the wireless Android Auto sub-options through to the headunit module
+  export AA_WIFI=${AA_WIFI:-0}
+  export AA_CARGPS=${AA_CARGPS:-0}
+  export AA_REVGPS=${AA_REVGPS:-0}
   sh ${DIR}/headunit/run.sh &
   sleep 5
 fi
