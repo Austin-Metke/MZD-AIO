@@ -1,0 +1,245 @@
+<!--
+- MZD-AIO-TI
+- USB Mod Installer - modern feature selector
+- Tick the mods you want, then "Install to USB" to build a single drive
+- that carries run.sh + autorun.conf + the selected mod modules.
+-->
+<div class="usbmods">
+  <div class="usbmods-head">
+    <h2><span class="icon-usb3"></span> USB Mod Installer</h2>
+    <p class="usbmods-sub">
+      Pick the mods you want, then press <b>Install to USB</b>. One drive carries
+      them all &mdash; the car's autorun then runs only what you selected.
+    </p>
+    <p class="usbmods-note">
+      <span class="icon-info"></span>
+      Requires CMU-autorun already installed on the car. If you have never set it
+      up, run <a href ng-click="autorestore('autorun')">Autorun &amp; Recovery</a> first.
+      Verified on Mazda Connect firmware up to <b>v74.00.324A</b> (NA).
+    </p>
+  </div>
+
+  <div class="usbmods-grid">
+
+    <!-- Wireless Android Auto -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.aa}">
+      <label class="mod-main">
+        <span class="mod-ico icon-android"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wireless Android Auto</span>
+          <span class="mod-desc">Android Auto head-unit app. Works over USB, or wirelessly when Wi-Fi is on.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.aa"><span class="track"></span></span>
+      </label>
+      <div class="mod-subs" ng-if="user.usbmods.aa">
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaWifi">
+          <span class="icon-signal_wifi_4_bar"></span> Wi-Fi (wireless) transport
+          <small>Falls back to USB when Wi-Fi is off</small></label>
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaCarGPS">
+          <span class="icon-location2"></span> Disable car GPS
+          <small>Use the phone's GPS only</small></label>
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaRevGPS">
+          <span class="icon-compass2"></span> Reverse compass
+          <small>Fix a reversed heading in navigation</small></label>
+      </div>
+    </div>
+
+    <!-- Ethernet SSH -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.sshEth}">
+      <label class="mod-main">
+        <span class="mod-ico icon-settings_input_antenna"></span>
+        <span class="mod-text">
+          <span class="mod-title">Ethernet SSH</span>
+          <span class="mod-desc">Wired SSH over a USB-Ethernet dongle. CMU 192.168.42.1, port 24000.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.sshEth"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Wi-Fi AP SSH -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.sshWifi}">
+      <label class="mod-main">
+        <span class="mod-ico icon-podcast"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wi-Fi AP SSH</span>
+          <span class="mod-desc">Starts the Wi-Fi access point and SSH on port 7777 (192.168.53.1).</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.sshWifi"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Wi-Fi AP Toggle -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.wifiAP}">
+      <label class="mod-main">
+        <span class="mod-ico icon-wifi"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wi-Fi AP Toggle</span>
+          <span class="mod-desc">Turn the car's Wi-Fi access point on.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.wifiAP"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- SSH over ADB -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.adb}">
+      <label class="mod-main">
+        <span class="mod-ico icon-usb3"></span>
+        <span class="mod-text">
+          <span class="mod-title">SSH over ADB</span>
+          <span class="mod-desc">SSH through Android Debug Bridge on port 2222.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.adb"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Screenshots -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.screenshots}">
+      <label class="mod-main">
+        <span class="mod-ico icon-pictures"></span>
+        <span class="mod-text">
+          <span class="mod-title">Screenshots</span>
+          <span class="mod-desc">Capture the CMU screen to the drive.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.screenshots"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Memory Logging -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.memlog}">
+      <label class="mod-main">
+        <span class="mod-ico icon-chart"></span>
+        <span class="mod-text">
+          <span class="mod-title">Memory Logging</span>
+          <span class="mod-desc">Log memory usage to the drive for diagnostics.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.memlog"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Dryrun test -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.dryrun}">
+      <label class="mod-main">
+        <span class="mod-ico icon-checkmark"></span>
+        <span class="mod-text">
+          <span class="mod-title">Autorun Test (dry run)</span>
+          <span class="mod-desc">Pops a dialog confirming autorun works. Recommended.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.dryrun"><span class="track"></span></span>
+      </label>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.usbmods {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  color: #e9edf1;
+  font-family: inherit;
+}
+.usbmods-head h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.usbmods-head h2 .icon-usb3 { color: #4fc3f7; margin-right: 8px; }
+.usbmods-sub { margin: 0 0 10px; font-size: 15px; opacity: .85; }
+.usbmods-note {
+  margin: 0 0 22px;
+  font-size: 13px;
+  background: rgba(79, 195, 247, .10);
+  border: 1px solid rgba(79, 195, 247, .35);
+  border-radius: 10px;
+  padding: 10px 14px;
+  line-height: 1.5;
+}
+.usbmods-note .icon-info { color: #4fc3f7; margin-right: 6px; }
+.usbmods-note a { color: #4fc3f7; text-decoration: underline; cursor: pointer; }
+
+.usbmods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.mod-card {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 14px;
+  padding: 2px;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.mod-card.on {
+  border-color: #4fc3f7;
+  background: rgba(79, 195, 247, .08);
+  box-shadow: 0 0 0 1px rgba(79, 195, 247, .25), 0 6px 18px rgba(0, 0, 0, .25);
+}
+.mod-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  margin: 0;
+  cursor: pointer;
+  font-weight: 400;
+}
+.mod-ico {
+  font-size: 26px;
+  color: #9fb3c0;
+  width: 30px;
+  text-align: center;
+  flex: 0 0 auto;
+  transition: color .18s ease;
+}
+.mod-card.on .mod-ico { color: #4fc3f7; }
+.mod-text { flex: 1 1 auto; min-width: 0; }
+.mod-title { display: block; font-size: 16px; font-weight: 600; }
+.mod-desc { display: block; font-size: 12.5px; opacity: .72; margin-top: 2px; line-height: 1.35; }
+
+/* toggle switch */
+.switch { position: relative; flex: 0 0 auto; width: 46px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch .track {
+  position: absolute; inset: 0;
+  background: rgba(255, 255, 255, .18);
+  border-radius: 26px;
+  transition: background .18s ease;
+}
+.switch .track::before {
+  content: "";
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 20px; height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .18s ease;
+}
+.switch input:checked + .track { background: #4fc3f7; }
+.switch input:checked + .track::before { transform: translateX(20px); }
+.switch input:focus + .track { box-shadow: 0 0 0 2px rgba(79, 195, 247, .5); }
+
+/* nested sub-options */
+.mod-subs {
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  margin: 0 16px;
+  padding: 10px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mod-subs .sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+.mod-subs .sub input { width: 16px; height: 16px; accent-color: #4fc3f7; }
+.mod-subs .sub [class^="icon-"] { color: #9fb3c0; }
+.mod-subs .sub small { flex-basis: 100%; margin-left: 24px; opacity: .6; font-size: 11.5px; }
+</style>

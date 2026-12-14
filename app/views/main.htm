@@ -3,7 +3,7 @@
     <small><i>v</i>{{appVer}}</small>
     <!-- Split button -->
     <div class="btn-group">
-      <button type="button" id="compileButton" class="btn btn-theme03 w3-shadow w3-green w3-small w3-ripple w3-hover-light-blue" ng-show="!user.autorun.installer" style="letter-spacing:1.4px;" data-toggle="tooltip" data-placement="bottom" title="{{menu.start.toolTip}}"
+      <button type="button" id="compileButton" class="btn btn-theme03 w3-shadow w3-green w3-small w3-ripple w3-hover-light-blue" ng-show="!user.autorun.installer && !user.autorun.usbmods" style="letter-spacing:1.4px;" data-toggle="tooltip" data-placement="bottom" title="{{menu.start.toolTip}}"
         ng-click="startCompile()">
         <span class="icon-genius"></span> {{menu.start.label}}
         <span class="icon-lab2"></span>
@@ -13,10 +13,16 @@
         <span class="icon-genius"></span> Compile Autorun
         <span class="icon-lab2"></span>
       </button>
+      <button type="button" id="compileUsbMods" class="btn btn-theme03 w3-shadow w3-pale-blue w3-small w3-ripple w3-hover-indigo" ng-show="user.autorun.usbmods" style="letter-spacing:1.4px;" data-toggle="tooltip" data-placement="bottom" title="Build a USB drive with the selected mods"
+        ng-click="startUsbModCompile()">
+        <span class="icon-usb3"></span> Install to USB
+        <span class="icon-lab2"></span>
+      </button>
       <button type="button" class="btn btn-theme03 dropdown-toggle w3-shadow w3-green w3-small w3-ripple w3-hover-light-blue" ng-class="{'w3-hover-indigo w3-pale-blue': user.autorun.installer}" data-toggle="dropdown">
         <span class="caret"></span>
       </button>
       <ul class="dropdown-menu" role="menu">
+        <li class="usbmods-link"><a href ng-click="autorestore('usbmods')"><span class="icon-usb3"></span> USB Mod Installer</a></li>
         <li class="autorun-link"><a href ng-click="autorestore('autorun')">Autorun & Recovery</a></li>
         <li class="fullrestore-link"><a href ng-click="autorestore('restore')">Full System Restore</a></li>
         <li class="divider"></li>
@@ -43,13 +49,16 @@
   <h1 id="mzd-title-hidden" class="mazda" style="visibility:hidden;">MZD-AIO-TI</h1>
   <span id="openSidePanel" class="w3-opennav w3-xxlarge w3-display-topright w3-padding w3-text-black w3-hide" onclick="w3_openright()" style="position:fixed">&#9776;</span>
 </header>
-<label id="autorunCheck" for="checkAutorun" class="w3-label checkAutorun" ng-show="!user.autorun.installer"><input type="checkbox" id="checkAutorun" data-toggle="tooltip" data-placement="bottom" title="CMU-autorun - Scripts For Testing and Recovery"
+<label id="autorunCheck" for="checkAutorun" class="w3-label checkAutorun" ng-show="!user.autorun.installer && !user.autorun.usbmods"><input type="checkbox" id="checkAutorun" data-toggle="tooltip" data-placement="bottom" title="CMU-autorun - Scripts For Testing and Recovery"
     class="w3-check w3-padding" name="checkAutorun" ng-value="user.autorun.installer" ng-model="user.autorun.installer" /> Autorun &amp;<br>
   <span class="icon-medkit"></span>&nbsp;&nbsp;Recovery</label>
 <div class="w3-container autorunContainer">
   <div class="autorun-and-recovery" ng-include="'views/autoHelp.htm'" ng-show="user.autorun.installer"></div>
 </div>
-<div class="w3-container mainContainer" ng-show="!user.autorun.installer">
+<div class="w3-container usbModsContainer" ng-if="user.autorun.usbmods">
+  <div ng-include="'views/usbMods.htm'"></div>
+</div>
+<div class="w3-container mainContainer" ng-show="!user.autorun.installer && !user.autorun.usbmods">
   <section id="main" class="main" ng-class="{'alt-layout': user.altLayout}">
     <section id="mainOptions" class="options container w3-row">
       <div id="step4" class="w3-container form-group1 col-md-3 col-sm-6 col-xs-12">
