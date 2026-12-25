@@ -3,7 +3,9 @@
 // Runs the v74 in-place patches (00_v74.txt) in a real shell. The repo has no
 // v74 firmware files, so the stock v70 files stand in for them: they contain
 // the same code the patches look for, and the modified v70 files AIO ships show
-// what the result has to do. Set AIO_TEST_SHELL to use another shell, e.g.
+// what the result has to do. If you have the root file system of a v74 firmware,
+// AIO_V74_ROOT=<folder> runs the tests on its files. They are Mazda's: never
+// add them to this repo. Set AIO_TEST_SHELL to use another shell, e.g.
 // AIO_TEST_SHELL="busybox sh" which is what the CMU has.
 const { expect } = require('chai')
 const { spawnSync } = require('child_process')
@@ -14,11 +16,20 @@ const vm = require('vm')
 
 const tweaks = path.join(__dirname, '..', '..', 'app', 'files', 'tweaks')
 const stock = path.join(tweaks, 'config_org', 'v70')
+const v74Root = process.env.AIO_V74_ROOT
+const stockFile = (file) => {
+  const v74 = v74Root && path.join(v74Root, 'jci', file)
+  return v74 && fs.existsSync(v74) ? v74 : path.join(stock, path.basename(file) + '.org')
+}
 const SYSAPP = 'gui/apps/system/js/systemApp.js'
 const MAINMENU = 'gui/apps/system/controls/MainMenu/js/MainMenuCtrl.js'
 const LIST2 = 'gui/common/controls/List2/js/List2Ctrl.js'
 const STATUSBAR = 'gui/common/controls/StatusBar/js/StatusBarCtrl.js'
 const UTILITY = 'gui/framework/js/Utility.js'
+const TEST_JS = 'gui/apps/diag/controls/Test/js/TestCtrl.js'
+const TEST_CSS = 'gui/apps/diag/controls/Test/css/TestCtrl.css'
+const SYSSETTINGS = 'gui/apps/syssettings/js/syssettingsApp.js'
+const FIREWALL = 'scripts/jci-fw.sh'
 const shell = (process.env.AIO_TEST_SHELL || 'bash').split(' ')
 
 // The scripts need GNU or busybox tools, macOS has neither
@@ -32,13 +43,13 @@ describePosix('(unit) v74 in-place patches', () => {
     fs.mkdirSync(path.join(tmp, 'tmp'))
     for (const file of [SYSAPP, MAINMENU, LIST2, STATUSBAR, UTILITY]) {
       fs.mkdirSync(path.dirname(path.join(jci, file)), { recursive: true })
-      fs.copyFileSync(path.join(stock, path.basename(file) + '.org'), path.join(jci, file))
+      fs.copyFileSync(stockFile(file), path.join(jci, file))
     }
   })
   afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }))
 
   const read = (file) => fs.readFileSync(path.join(jci, file), 'utf8')
-  const org = (file) => fs.readFileSync(path.join(stock, path.basename(file) + '.org'), 'utf8')
+  const org = (file) => fs.readFileSync(stockFile(file), 'utf8')
 
   // Run commands with the functions loaded and /jci & /tmp redirected
   function run (commands) {
@@ -47,11 +58,15 @@ describePosix('(unit) v74 in-place patches', () => {
     const script = path.join(tmp, 'test.sh')
     fs.writeFileSync(script, `
 CMU_SW_VER=74.00.324A
+NEW_BKUP_DIR=${tmp}/org_files
+# the busybox in Ubuntu has no tar -T, the one in the car has
+tar() { /usr/bin/env tar "$@"; }
 log_message() { echo "LOG $*"; }
 show_message() { echo "SHOW $*"; }
 backup_org() { [ -e "$1.org" ] || cp "$1" "$1.org"; }
 restore_org() { [ -s "$1.org" ] && cp "$1.org" "$1"; }
 ${functions}
+V74_ROOT=${tmp}
 ${commands}
 `)
     const result = spawnSync(shell[0], [...shell.slice(1), script], { encoding: 'utf8' })
@@ -104,10 +119,32 @@ ${commands}
     expect(run(`v74_audio_install "${writePositions()}"; echo "exit $?"`).stdout).to.include('exit 0')
     const patched = systemApp(read(SYSAPP))
     const v70 = systemApp(fs.readFileSync(writePositions(), 'utf8') + fs.readFileSync(path.join(tweaks, 'config/audio_order_AND_no_More_Disclaimer/only_change_audio_order/jci/gui/apps/system/js/systemApp.70.js'), 'utf8'))
-    expect(sources(patched)).to.deep.equal(sources(v70))
+    // systemApp.js looks for these at fixed places in front of USB A
+    const phone = ['CarPlay', 'USB1CarPlay', 'USB1AndroidAuto']
+    const rest = (self) => sources(self).filter((id) => !phone.includes(id))
+    expect(rest(patched)).to.deep.equal(rest(v70))
+    const stockPhone = sources(systemApp(org(SYSAPP))).filter((id) => phone.includes(id))
+    expect(sources(patched).slice(0, stockPhone.length + 1)).to.deep.equal([...stockPhone, 'UsbAudioA'])
     expect(sources(patched)).to.not.deep.equal(sources(systemApp(org(SYSAPP))))
     expect(patched._masterEntertainmentDataList.items[patched._USB1EntIndex].text1Id).to.equal('UsbAudioA')
     expect(patched._masterEntertainmentDataList.items[patched._USB2EntIndex].text1Id).to.equal('UsbAudioB')
+  })
+
+  it('still finds CarPlay and Android Auto when USB is first in the list', () => {
+    run(`v74_audio_install "${writePositions()}"`)
+    for (const [appName, id] of [['carplay', 'USB1CarPlay'], ['androidauto', 'USB1AndroidAuto']]) {
+      const self = systemApp(read(SYSAPP))
+      const shown = self._masterEntertainmentDataList.items.filter((item) => item.appData.isVisible)
+      const list2Ctrl = { dataList: { items: shown }, updateItems () {}, setDataList (list) { this.dataList = list } }
+      Object.assign(self, { _SpeedRestrictedApps: [], _masterApplicationDataList: { items: [] }, _communicationsDataList: { items: [] }, _currentContext: { ctxtId: 'Entertainment' }, _currentContextTemplate: { list2Ctrl }, _setRemoteUIButton () {}, _updateApplicationStructure () {}, _displayDeviceNameEntCarPlayMenu () {} })
+      // v74 has a message for each, v70 one for both
+      const visible = { carplay: self._StatusMenuVisibleCarPlayMsgHandler, androidauto: self._StatusMenuVisibleAndroidAutoMsgHandler }[appName]
+      if (visible) visible.call(self, { params: { payload: { appName, state: 'Visible', deviceName: 'Phone' } } })
+      else self._StatusMenuMsgHandler({ params: { payload: { statusMenu: { appName, appStatus: 'Available' } } } })
+      const ids = list2Ctrl.dataList.items.map((item) => item && item.text1Id)
+      expect(ids).to.include(id).and.to.not.include(undefined)
+      expect(ids).to.not.include('UsbAudioA')
+    }
   })
 
   it('combines the systemApp.js patches and removes them one at a time', () => {
@@ -200,23 +237,23 @@ ${commands}
     for (const setter of ['set_speed_restriction_config.sh', 'set_lvds_speed_restriction_config.sh']) {
       fs.writeFileSync(path.join(jci, 'scripts', setter), '#!/bin/sh\n', { mode: 0o755 })
     }
-    const stockFile = fs.readFileSync(path.join(stock, 'Common.js.org'), 'utf8')
+    const original = fs.readFileSync(stockFile('gui/common/js/Common.js'), 'utf8')
     const line = '        "Global.AtSpeed" : this._AtSpeedMsgHandler.bind(this),\n'
-    const touchTune = stockFile.replace(line, '        // MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed" : this._AtSpeedMsgHandler.bind(this),\n')
-    expect(touchTune).to.not.equal(stockFile)
+    const touchTune = original.replace(line, '        // MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed" : this._AtSpeedMsgHandler.bind(this),\n')
+    expect(touchTune).to.not.equal(original)
     const tweak = (name) => run(`COMPAT_GROUP=8; KEEP_SPEED_RESTRICT=0; ENABLE_DVD=0\n${fs.readFileSync(path.join(tweaks, name), 'utf8').replace(/([^\w}/.]|^)\/jci\//gm, `$1${jci}/`)}`)
-    fs.writeFileSync(file, stockFile)
+    fs.writeFileSync(file, original)
     tweak('01_touchscreen-i.txt')
     expect(fs.readFileSync(file, 'utf8')).to.equal(touchTune)
     tweak('01_touchscreen-i.txt') // also what happens on a car that has TouchTune
     expect(fs.readFileSync(file, 'utf8')).to.equal(touchTune)
     tweak('01_touchscreen-u.txt')
-    expect(fs.readFileSync(file, 'utf8')).to.equal(stockFile)
+    expect(fs.readFileSync(file, 'utf8')).to.equal(original)
     // The way AIO wrote it before
-    fs.writeFileSync(file, stockFile.replace(' "Global.AtSpeed', ' //"Global.AtSpeed'))
+    fs.writeFileSync(file, original.replace(' "Global.AtSpeed', ' //"Global.AtSpeed'))
     tweak('01_touchscreen-i.txt')
     tweak('01_touchscreen-u.txt')
-    expect(fs.readFileSync(file, 'utf8')).to.equal(stockFile)
+    expect(fs.readFileSync(file, 'utf8')).to.equal(original)
   })
 
   // The tweak scripts themselves, as they end up in tweaks.sh
@@ -227,7 +264,7 @@ ${commands}
       .replace(/\$\{MYDIR\}\/config\/audio_order_AND_no_More_Disclaimer\/systemApp\.js\.audio/g, writePositions())
     for (const file of ['gui/common/controls/Sbn/css/SbnCtrl.css', 'gui/common/controls/StatusBar/css/StatusBarCtrl.css']) {
       fs.mkdirSync(path.dirname(path.join(jci, file)), { recursive: true })
-      if (!fs.existsSync(path.join(jci, file))) fs.copyFileSync(path.join(stock, path.basename(file) + '.org'), path.join(jci, file))
+      if (!fs.existsSync(path.join(jci, file))) fs.copyFileSync(stockFile(file), path.join(jci, file))
     }
     for (const dir of ['gui/common/controls/StatusBar/images', 'gui/common/images/icons']) fs.mkdirSync(path.join(jci, dir), { recursive: true })
     for (const dir of ['config', 'config_org']) if (!fs.existsSync(path.join(tmp, dir))) fs.symlinkSync(fallback(dir), path.join(tmp, dir))
@@ -267,9 +304,111 @@ ${files.map(load).join('\n')}`)
     runTweaks([...names.map((n) => n + '-u.txt'), '20_date-u.txt'])
     for (const file of systemFiles) expect(read(file).trimEnd()).to.equal(org(file).trimEnd())
   })
+  // Files only some of the patches need
+  function add (file, source = fs.readFileSync(stockFile(file), 'utf8')) {
+    fs.mkdirSync(path.dirname(path.join(jci, file)), { recursive: true })
+    fs.writeFileSync(path.join(jci, file), source)
+    return source
+  }
+  const css = () => {
+    const start = fs.readFileSync(path.join(tweaks, '00_start.txt'), 'utf8').replace(/\r\n/g, '\n')
+    return start.slice(start.indexOf('remove_aio_css()'), start.indexOf('remove_aio_js()'))
+  }
+
+  it('adds the test mode button without replacing the diagnostics screen', () => {
+    const script = add(TEST_JS)
+    const style = add(TEST_CSS)
+    run(`${css()}\nv74_testmode_install; v74_testmode_install`)
+    syntaxOk(TEST_JS)
+    expect(read(TEST_JS).match(/className = "test"/g)).to.have.length(1)
+    expect(read(TEST_JS)).to.match(/prototype\._testHandler = function/)
+    expect(read(TEST_CSS).match(/\.TestCtrl \.test \{/g)).to.have.length(1)
+    run(`${css()}\nv74_testmode_remove`)
+    expect(read(TEST_JS).trimEnd()).to.equal(script.trimEnd())
+    expect(read(TEST_CSS)).to.equal(style)
+  })
+
+  // The lines v74 has and v70 does not
+  const wifiMenu = `function menu () {
+    if ((true === this._supportedWirelessCarPlay) ||
+        ((false === this._supportedWirelessCarPlay) && ((region != 'a') && (region != 'b'))))
+    { return true }
+    return false
+}
+`
+  it('shows the WiFi menu in every region', () => {
+    const original = add(SYSSETTINGS, v74Root ? undefined : wifiMenu)
+    run('v74_wifi_install; v74_wifi_install')
+    syntaxOk(SYSSETTINGS)
+    expect(read(SYSSETTINGS).match(/AIO-V74:wifi/g)).to.have.length(1)
+    if (!v74Root) {
+      const menu = vm.runInNewContext(`var region = 'a'; ${read(SYSSETTINGS)}; menu`)
+      expect(menu.call({ _supportedWirelessCarPlay: false })).to.equal(true)
+    }
+    run('v74_wifi_remove')
+    expect(read(SYSSETTINGS)).to.equal(original)
+  })
+
+  it('opens the firewall for SSH and keeps the wireless CarPlay rules', () => {
+    const rulesOnV74 = `#!/bin/sh
+wcpset()
+{
+    $IPTABLES -I INPUT 3 -i wlan0 -s 192.168.100.0/24 -j wcp_packets
+}
+    $IPTABLES -A INPUT -p tcp -i wlan0 --dport 36000 -m state --state NEW,ESTABLISHED -j DROP
+    $IPTABLES -A INPUT -p tcp --dport 36000 -m state --state NEW,ESTABLISHED -j ACCEPT
+    $IPTABLES  -A INPUT -p icmp --icmp-type echo-request -j DROP
+`
+    add(FIREWALL, v74Root ? undefined : rulesOnV74)
+    run('v74_firewall_ssh; v74_firewall_ssh')
+    const rules = read(FIREWALL).split('\n').filter((line) => !/^\s*#/.test(line)).join('\n')
+    expect(rules).to.include('wcpset()').and.to.include('-j wcp_packets')
+    expect(rules).to.match(/--destination-ports 22,24000,36000 .*-j ACCEPT/)
+    expect(rules).to.not.match(/--dport 36000/)
+    expect(rules).to.not.match(/echo-request -j DROP/)
+    expect(spawnSync(shell[0], [...shell.slice(1), '-n', path.join(jci, FIREWALL)]).status).to.equal(0)
+  })
+
+  describe('swapping whole files', () => {
+    const icon = 'gui/common/images/icon.png'
+    const extra = 'gui/common/images/new/extra.png'
+    let blue, green
+    const theme = (name, files) => {
+      for (const file of Object.keys(files)) {
+        const target = path.join(tmp, name, 'jci', file)
+        fs.mkdirSync(path.dirname(target), { recursive: true })
+        fs.writeFileSync(target, files[file])
+      }
+      return path.join(tmp, name)
+    }
+    beforeEach(() => {
+      add(icon, 'stock')
+      blue = theme('blue', { [icon]: 'blue', [extra]: 'blue extra' })
+      green = theme('green', { [icon]: 'green', [extra]: 'green extra' })
+    })
+
+    it('puts back the files the car had, also after a second theme', () => {
+      run(`v74_swap colors ${blue}; v74_swap colors ${green}`)
+      expect([read(icon), read(extra)]).to.deep.equal(['green', 'green extra'])
+      run('v74_put_back colors')
+      expect(read(icon)).to.equal('stock')
+      expect(fs.existsSync(path.join(jci, extra))).to.equal(false)
+      expect(fs.readFileSync(path.join(tmp, 'org_files', 'firmware'), 'utf8').trim()).to.equal('74.00.324A')
+    })
+    it('leaves files alone that AIO never changed', () => {
+      run('v74_put_back colors')
+      expect(read(icon)).to.equal('stock')
+    })
+    it('changes nothing when the original can not be kept', () => {
+      const { stdout } = run(`tar() { return 1; }; v74_swap colors ${blue}`)
+      expect(stdout).to.include('NOTHING WAS CHANGED')
+      expect(read(icon)).to.equal('stock')
+    })
+  })
+
   it('removes every patch in a full restore', () => {
     runTweaks([...names.map((n) => n + '-i.txt'), '20_date-iv3.3.txt', '00_59patch.txt'])
-    run('v74_remove_all')
+    run(`${css()}\nv74_remove_all`)
     for (const file of systemFiles) expect(read(file).trimEnd()).to.equal(org(file).trimEnd())
   })
 })

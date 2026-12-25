@@ -3,7 +3,12 @@ show_message "RESTORE SAFETY WARNING FROM REVERSE CAMERA ..."
 log_message "===***** UNINSTALL REMOVE SAFETY WARNING FROM REVERSE CAMERA ... *****==="
 
 # Copy reverse camera safety warning images
-cp -a ${MYDIR}/config_org/safety-warning-reverse-camera/jci/nativegui/images/*.png /jci/nativegui/images/
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_put_back warning
+else
+  cp -a ${MYDIR}/config_org/safety-warning-reverse-camera/jci/nativegui/images/*.png /jci/nativegui/images/
+fi
 log_message "===              Reverse Camera Safety Warning Restored               ==="
 
 log_message "===***** END UNINSTALLATION OF REMOVE WARNING FROM REVERSE CAMERA ****==="

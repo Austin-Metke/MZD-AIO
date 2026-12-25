@@ -503,7 +503,7 @@ function buildTweak (user) {
     addTweakDir('bigger-album-art', true)
   }
   if (user.options.includes(15)) {
-    addUntestedOnV74('REMOVE BACKGROUND OVERLAY GRAPHICS', () => addTweak('15_btnbackground-i.txt'))
+    addTweak('15_btnbackground-i.txt')
     addTweakDir('NoButtons', true)
   }
   if (user.options.includes(16)) {
@@ -652,9 +652,9 @@ function buildTweak (user) {
     addTweak('00_multicontroller-i.txt')
     addTweakDir('multicontroller', true)
   } */
-  if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.options.includes(28) || user.options.includes(119) || user.options.includes(117) || user.options.includes(125) || user.options.includes(127) || user.options.includes(128)) {
+  if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.mzdmeter.inst || user.options.includes(119) || user.options.includes(117) || user.options.includes(125) || user.options.includes(127) || user.options.includes(128)) {
     addTweakDir('bin', true)
-    if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.options.includes(28)) {
+    if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.mzdmeter.inst) {
       addTweakDir('jci', true)
       if (!user.options.includes(2) && !user.options.includes(9)) {
         addTweak('00_59patch.txt')

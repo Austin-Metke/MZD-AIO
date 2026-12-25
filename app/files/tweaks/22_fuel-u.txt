@@ -10,7 +10,10 @@ if ! (restore_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/js/FuelConsum
 then
 	log_message "===      No backup found, FuelConsumptionCtrl.js was not changed      ==="
 fi
-if ! (restore_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_put_back fuel
+elif ! (restore_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png)
 then
   cp -a "${MYDIR}/config_org/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png" /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/
   log_message "===          No backup found, FuelConsBG.png copied from USB          ==="

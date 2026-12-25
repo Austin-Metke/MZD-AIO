@@ -1,7 +1,12 @@
 # remove custom infotainment colors - back to original red scheme, speedometer too
 show_message "REMOVE CUSTOM INFOTAINMENT COLORS\n(BACK TO RED) ..."
 log_message "===*** UNINSTALL CUSTOM INFOTAINMENT COLOR SCHEME (BACK TO RED)... ***==="
-cp -a ${MYDIR}/config/color-schemes/Red/jci / && log_message "===                Original Red Color Scheme Restored                 ==="
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_put_back colors
+else
+  cp -a ${MYDIR}/config/color-schemes/Red/jci / && log_message "===                Original Red Color Scheme Restored                 ==="
+fi
 
 if [ -e /jci/nng/ux/_skin_jci_bluedemo.zip ]
 then

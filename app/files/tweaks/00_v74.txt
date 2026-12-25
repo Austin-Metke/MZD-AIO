@@ -14,6 +14,10 @@ SYSAPP_JS=/jci/gui/apps/system/js/systemApp.js
 MAINMENU_JS=/jci/gui/apps/system/controls/MainMenu/js/MainMenuCtrl.js
 LIST2_JS=/jci/gui/common/controls/List2/js/List2Ctrl.js
 STATUSBAR_JS=/jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
+TEST_JS=/jci/gui/apps/diag/controls/Test/js/TestCtrl.js
+TEST_CSS=/jci/gui/apps/diag/controls/Test/css/TestCtrl.css
+SYSSETTINGS_JS=/jci/gui/apps/syssettings/js/syssettingsApp.js
+FIREWALL_SH=/jci/scripts/jci-fw.sh
 UTILITY_JS=/jci/gui/framework/js/Utility.js
 V74_TMP=/tmp/aio_v74_patch
 AIO_APP_NAMES='"_androidauto","_videoplayer","_aiotweaks","_speedometer","app.background","app.devtools","app.gpsspeed","app.multidash","app.simpledashboard","app.terminal","app.vdd","app.tetris","app.breakout","app.2048","app.aio","app.android","app.myapp","app.helloworld","app.marketapps","app.multicontroller","app.snake","app.speedometer","app.androidauto","app.aiotweaks","app.youtube","app.speed","app.hello","app.help","app.videoplayer","app.video","app.horloge","app.clock","app.sbspeedo","app.statusbar","app.simple","app.simplespeedo","app.analog","app.casdkapps"'
@@ -93,7 +97,226 @@ v74_undo_copy()
   log_message "===   v74: ${1##*/} was replaced by an older AIO, restoring it   ==="
   restore_org "${1}"
 }
-# Undo every patch in this file
+# ---------------------------------------------------------------------------
+# Pictures and other files that are swapped as a whole. The "original" files
+# that come with AIO are from older firmware and differ from v74, so on v74 the
+# car's own file is kept before the first change and put back afterwards.
+# The copies are kept per firmware version, next to the other backups.
+# ---------------------------------------------------------------------------
+V74_KEPT="${NEW_BKUP_DIR}/files"
+V74_LIST=/tmp/aio_v74_files
+V74_ROOT=
+
+# Themes have over a thousand files: work with lists, a process for every file
+# takes minutes in the car
+# v74_without <list> <other list>: the lines that are not in the other list
+v74_without()
+{
+  awk 'FILENAME == ARGV[1] { skip[$0] = 1; next } !($0 in skip)' "${2}" "${1}"
+}
+# v74_keep <name> <list of files, without the leading />
+v74_keep()
+{
+  mkdir -p "${V74_KEPT}/jci" && echo "${CMU_SW_VER}" > "${NEW_BKUP_DIR}/firmware" || return 1
+  # none.txt: files the car did not have, uninstalling removes them
+  touch "${V74_KEPT}/none.txt" "${V74_KEPT}/${1}.list" || return 1
+  (cd "${V74_KEPT}" && find jci -type f; cat none.txt) > "${V74_LIST}.kept"
+  v74_without "${2}" "${V74_LIST}.kept" > "${V74_LIST}.need"
+  : > "${V74_LIST}.present"
+  : > "${V74_LIST}.absent"
+  while read -r _f
+  do
+    [ -e "${V74_ROOT}/${_f}" ] && echo "${_f}" >> "${V74_LIST}.present" || echo "${_f}" >> "${V74_LIST}.absent"
+  done < "${V74_LIST}.need"
+  if [ -s "${V74_LIST}.present" ]
+  then
+    (cd "${V74_ROOT}/" && tar -cf - -T "${V74_LIST}.present") | (cd "${V74_KEPT}" && tar -xf -)
+    (cd "${V74_ROOT}/" && xargs md5sum < "${V74_LIST}.present") > "${V74_LIST}.sums"
+    if ! (cd "${V74_KEPT}" && md5sum -c "${V74_LIST}.sums") > /dev/null 2>&1
+    then
+      (cd "${V74_KEPT}" && xargs rm -f < "${V74_LIST}.present")
+      return 1
+    fi
+  fi
+  cat "${V74_LIST}.absent" >> "${V74_KEPT}/none.txt" || return 1
+  v74_without "${2}" "${V74_KEPT}/${1}.list" > "${V74_LIST}.need"
+  cat "${V74_LIST}.need" >> "${V74_KEPT}/${1}.list"
+}
+# v74_swap <name> <folder with a jci tree>
+# Copies the tree over the system files, or changes nothing if the car's own
+# files can not be kept
+v74_swap()
+{
+  (cd "${2}" && find jci -type f) > "${V74_LIST}" 2>/dev/null
+  if [ ! -s "${V74_LIST}" ]
+  then
+    log_message "!!! v74: NO FILES FOUND IN ${2} !!!"
+    return 1
+  fi
+  (cd "${2}" && xargs md5sum < "${V74_LIST}") > "${V74_LIST}.sums"
+  (cd "${V74_ROOT}/" && md5sum -c "${V74_LIST}.sums" 2>/dev/null) | sed -n 's/: OK$//p' > "${V74_LIST}.same"
+  v74_without "${V74_LIST}" "${V74_LIST}.same" > "${V74_LIST}.changed"
+  if [ ! -s "${V74_LIST}.changed" ]
+  then
+    rm -f "${V74_LIST}" "${V74_LIST}".*
+    log_message "===   v74: These files are already installed (${1})"
+    return 0
+  fi
+  if ! v74_keep "${1}" "${V74_LIST}.changed"
+  then
+    rm -f "${V74_LIST}" "${V74_LIST}".*
+    show_message "NOT ENOUGH SPACE TO KEEP THE ORIGINAL FILES\nNOTHING WAS CHANGED, TWEAK SKIPPED"
+    log_message "!!! v74: COULD NOT KEEP THE ORIGINAL FILES (${1}), NOTHING CHANGED !!!"
+    return 1
+  fi
+  (cd "${2}" && tar -cf - -T "${V74_LIST}.changed") | (cd "${V74_ROOT}/" && tar -xf -)
+  (cd "${2}" && xargs md5sum < "${V74_LIST}") > "${V74_LIST}.sums"
+  (cd "${V74_ROOT}/" && md5sum -c "${V74_LIST}.sums") > /dev/null 2>&1
+  _failed=$?
+  rm -f "${V74_LIST}" "${V74_LIST}".*
+  if [ $_failed -ne 0 ]
+  then
+    log_message "!!! v74: COPYING FAILED (${1}), PUTTING THE ORIGINAL FILES BACK !!!"
+    v74_put_back "${1}"
+    return 1
+  fi
+  log_message "===   v74: Changed files (${1}), originals kept in ${V74_KEPT}"
+}
+# v74_swap_file <name> <new file> <system file, without the leading />
+v74_swap_file()
+{
+  echo "${3}" > "${V74_LIST}"
+  if v74_keep "${1}" "${V74_LIST}" && cp "${2}" "${V74_ROOT}/${3}"
+  then
+    rm -f "${V74_LIST}" "${V74_LIST}".*
+    return 0
+  fi
+  rm -f "${V74_LIST}" "${V74_LIST}".*
+  log_message "!!! v74: ${3##*/} NOT CHANGED !!!"
+  return 1
+}
+# v74_put_back <name>: files that were never changed are left alone
+v74_put_back()
+{
+  if [ ! -s "${V74_KEPT}/${1}.list" ]
+  then
+    log_message "===   v74: Nothing to restore (${1})"
+    return 0
+  fi
+  : > "${V74_LIST}.present"
+  while read -r _f
+  do
+    [ -e "${V74_KEPT}/${_f}" ] && echo "${_f}" >> "${V74_LIST}.present"
+  done < "${V74_KEPT}/${1}.list"
+  _failed=0
+  if [ -s "${V74_LIST}.present" ]
+  then
+    (cd "${V74_KEPT}" && tar -cf - -T "${V74_LIST}.present") | (cd "${V74_ROOT}/" && tar -xf -)
+    (cd "${V74_KEPT}" && xargs md5sum < "${V74_LIST}.present") > "${V74_LIST}.sums"
+    (cd "${V74_ROOT}/" && md5sum -c "${V74_LIST}.sums") > /dev/null 2>&1 || _failed=1
+  fi
+  # only what the car did not have: in this list and in none.txt
+  v74_without "${V74_KEPT}/${1}.list" "${V74_LIST}.present" > "${V74_LIST}.need"
+  v74_without "${V74_LIST}.need" "${V74_KEPT}/none.txt" > "${V74_LIST}.absent"
+  v74_without "${V74_LIST}.need" "${V74_LIST}.absent" > "${V74_LIST}.present"
+  (cd "${V74_ROOT}/" && xargs rm -f < "${V74_LIST}.present")
+  rm -f "${V74_LIST}".*
+  if [ $_failed -eq 1 ]
+  then
+    # keep the list for another try
+    log_message "!!! v74: COULD NOT RESTORE ALL FILES (${1}), TRY AGAIN !!!"
+    return 1
+  fi
+  rm -f "${V74_KEPT}/${1}.list"
+  log_message "===   v74: Restored the car's own files (${1})"
+}
+v74_put_back_all()
+{
+  for _l in "${V74_KEPT}"/*.list
+  do
+    [ -e "${_l}" ] || continue
+    _l=${_l##*/}
+    v74_put_back "${_l%.list}"
+  done
+}
+# Allow SSH and ping in the firewall script. The replacement used for older
+# firmware has no rules for wireless CarPlay
+v74_firewall_ssh()
+{
+  v74_has ${FIREWALL_SH} ssh && return 0
+  v74_begin ${FIREWALL_SH} || return 1
+  sed -e '/-A INPUT -p tcp -i wlan0 --dport 36000 .*-j DROP/s|^|# AIO-V74:ssh |' \
+    -e '/-A INPUT -p tcp --dport 36000 .*-j ACCEPT/s|^.*$|    $IPTABLES -A INPUT -p tcp -m multiport --destination-ports 22,24000,36000 -m state --state NEW,ESTABLISHED -j ACCEPT # AIO-V74:ssh|' \
+    -e '/^ *$IPTABLES .*--icmp-type echo-request -j DROP/s|^.*$|    $IPTABLES -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j ACCEPT # AIO-V74:ssh|' \
+    ${FIREWALL_SH} > ${V74_TMP}
+  v74_commit ${FIREWALL_SH} ssh 3
+}
+
+# Show the network settings (WiFi) menu in every region. Cars with wireless
+# CarPlay already have it
+v74_wifi_install()
+{
+  v74_has ${SYSSETTINGS_JS} wifi && return 0
+  v74_begin ${SYSSETTINGS_JS} || return 1
+  sed 's/if ((true === this\._supportedWirelessCarPlay) ||/& true \/*AIO-V74:wifi*\/ ||/' ${SYSSETTINGS_JS} > ${V74_TMP}
+  v74_commit ${SYSSETTINGS_JS} wifi 1
+}
+v74_wifi_remove()
+{
+  v74_has ${SYSSETTINGS_JS} wifi || return 1
+  sed -i 's/ true \/\*AIO-V74:wifi\*\/ ||//' ${SYSSETTINGS_JS}
+}
+# Add the test mode (T/M) button to the diagnostics screen
+v74_testmode_install()
+{
+  v74_has ${TEST_JS} testmode && return 0
+  v74_begin ${TEST_JS} || return 1
+  backup_org ${TEST_CSS}
+  awk '
+    function out(s) { print s " /*AIO-V74:testmode*/" }
+    /^ *\/\/ btn enter/ && !done {
+      out("    this.btnTest = document.createElement(\"div\");")
+      out("    this.btnTest.className = \"test\";")
+      out("    this.btnTest.addEventListener(TestCtrl.prototype._MOUSEDOWNEVENT, this._testHandler.bind(this), false);")
+      out("    this.btnTest.innerText = \"T/M\";")
+      out("    this.divElt.appendChild(this.btnTest);")
+      done = 1
+    }
+    /^TestCtrl\.prototype\._exitHandler *=/ && done == 1 {
+      out("TestCtrl.prototype._testHandler = function () {")
+      out("    this.properties.longPressCallback(this, this.properties.appData, null);")
+      out("    this.btnExit.innerText = this.properties.buttonValue;")
+      out("};")
+      done = 2
+    }
+    { print }' ${TEST_JS} > ${V74_TMP}
+  v74_commit ${TEST_JS} testmode 9 || return 1
+  remove_aio_css ${TEST_CSS} TESTMODE
+  cat <<EOT >> ${TEST_CSS}
+/* MZD-AIO-TI TESTMODE CSS */
+.TestCtrl .test {
+    left: 408px;
+    height: 45.3px;
+    line-height: 44.4px;
+    position: absolute;
+    bottom: 72px;
+    right: 322px;
+    border: 1px solid black;
+    font-size: 20px;
+    overflow: hidden;
+    text-align: center;
+    color : black;
+}
+/* END AIO TESTMODE CSS */
+EOT
+}
+v74_testmode_remove()
+{
+  v74_remove_lines ${TEST_JS} testmode
+  [ -s ${TEST_CSS} ] && remove_aio_css ${TEST_CSS} TESTMODE
+}
+
+# Undo every patch in this file. The kept files come back with v74_put_back_all
 v74_remove_all()
 {
   v74_disclaimer_remove
@@ -102,6 +325,8 @@ v74_remove_all()
   v74_mainloop_remove
   v74_remove_lines ${LIST2_JS} listloop
   v74_date_remove
+  v74_testmode_remove
+  v74_wifi_remove
   rm -f ${SYSAPP_JS}.audio ${SYSAPP_JS}.disclaimer
 }
 v74_apps_remove()
@@ -133,6 +358,8 @@ v74_disclaimer_remove()
   sed -i 's|500; /\*AIO-V74:disclaimer\*/|3500;|' ${SYSAPP_JS}
 }
 # Sort the entertainment list: pass the file with the chosen positions
+# systemApp.js finds CarPlay and Android Auto right in front of USB A (_USB1EntIndex - 2
+# and - 1) and wireless CarPlay in front of those, so these four move together
 v74_audio_install()
 {
   v74_systemapp_ready || return 1
@@ -142,7 +369,7 @@ v74_audio_install()
     echo '(function () {'
     grep '^var [A-Za-z]*Pos = [0-9]*;' "${1}"
     cat <<'EOT'
-var order = { TrafficAlertsItem: 0, FmRadio: FmRadioPos, AmRadio: AmRadioPos, DabRadio: DabRadioPos, SdarsRadio: SdarsRadioPos, XMAudio: xmRadioPos, AhaRadio: AhaRadioPos, Pandora: PandoraPos, StitcherItem: StitcherItemPos, Bluetooth: BluetoothPos, USB1CarPlay: cpAudioPos, USB1AndroidAuto: aaAudioPos, UsbAudioA: UsbAudioAPos, UsbAudioB: UsbAudioBPos, CdPlayer: CdPlayerPos, AuxIn: AuxInPos, DVDItem: DVDItemPos, TVItem: TVItemPos };
+var order = { TrafficAlertsItem: 0, FmRadio: FmRadioPos, AmRadio: AmRadioPos, DabRadio: DabRadioPos, SdarsRadio: SdarsRadioPos, XMAudio: xmRadioPos, AhaRadio: AhaRadioPos, Pandora: PandoraPos, StitcherItem: StitcherItemPos, Bluetooth: BluetoothPos, CarPlay: UsbAudioAPos, USB1CarPlay: UsbAudioAPos, USB1AndroidAuto: UsbAudioAPos, UsbAudioA: UsbAudioAPos, UsbAudioB: UsbAudioBPos, CdPlayer: CdPlayerPos, AuxIn: AuxInPos, DVDItem: DVDItemPos, TVItem: TVItemPos };
 var init = systemApp.prototype._initEntertainmentDataList;
 if (typeof init !== 'function') { return; }
 systemApp.prototype._initEntertainmentDataList = function () {

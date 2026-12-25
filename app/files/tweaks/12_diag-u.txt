@@ -28,11 +28,14 @@ then
 else
 	log_message "===          /jci/gui/common/js/Common.js was not modified            ==="
 fi
-if ! (restore_org /jci/gui/apps/diag/controls/Test/js/TestCtrl.js)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_testmode_remove
+elif ! (restore_org /jci/gui/apps/diag/controls/Test/js/TestCtrl.js)
 then
 	log_message "===                 No Backup of TestCtrl.js was found                ==="
 fi
-if ! (restore_org /jci/gui/apps/diag/controls/Test/css/TestCtrl.css)
+if [ $COMPAT_GROUP -ne 8 ] && ! (restore_org /jci/gui/apps/diag/controls/Test/css/TestCtrl.css)
 then
   log_message "===                No Backup of TestCtrl.css was found                ==="
 fi

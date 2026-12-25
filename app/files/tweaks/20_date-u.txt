@@ -17,12 +17,15 @@ elif ! (restore_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js)
 then
   log_message "===     No backup found, No changes were made to StatusBarCtrl.js     ==="
 fi
-if ! (restore_org /jci/gui/common/controls/StatusBar/images/StatusBarBg.png)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_put_back date
+elif ! (restore_org /jci/gui/common/controls/StatusBar/images/StatusBarBg.png)
 then
   cp -a "${MYDIR}/config_org/date-to-statusbar_mod/jci/gui/common/controls/StatusBar/images/StatusBarBg.png" /jci/gui/common/controls/StatusBar/images/
   log_message "===          Copied original StatusBarBg.png from USB Drive           ==="
 fi
-if ! (restore_org /jci/gui/common/images/icons/IcnSbRoaming.png)
+if [ $COMPAT_GROUP -ne 8 ] && ! (restore_org /jci/gui/common/images/icons/IcnSbRoaming.png)
 then
   cp -a "${MYDIR}/config_org/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRoaming.png" /jci/gui/common/images/icons/
   log_message "===           Copied original IcnSbRoaming.png from USB Drive         ==="

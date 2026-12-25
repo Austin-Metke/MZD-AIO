@@ -39,7 +39,7 @@ function byId (id) {
 
 // Tweaks by option id, or by name for the ones that are not in the option list.
 // Keep in step with addUntestedOnV74() in build-tweaks.js.
-const UNTESTED_ON_74 = [15, 24, 27, 28, 'wifi', 'sshbringback', 'casdk']
+const UNTESTED_ON_74 = [24, 27, 28, 'wifi', 'sshbringback', 'casdk']
 // The scripts skip these themselves on newer firmware. 25 is the Android Auto
 // app: owners report that it restarts v70 and v74 over and over
 // (https://miatafy.com/resources/aio-on-v74/)
@@ -47,8 +47,8 @@ const LAST_GROUP = { 10: 5, 21: 4, 25: 5, 26: 4 }
 
 // Known side effects reported by owners, shown with the tweak
 const WARNINGS = {
-  wifi: { from: 8, text: 'Owners report that wireless CarPlay stops working. Leave this off if your car has it.' },
-  sshbringback: { from: 8, text: 'Replaces the firewall settings with an older version, wireless CarPlay stops working. Leave this off if your car has it.' },
+  wifi: { from: 8, text: 'Cars with wireless CarPlay already have the WiFi menu, and owners report that wireless CarPlay stops working. Leave this off if your car has it.' },
+  sshbringback: { from: 8, text: 'Writes login files to a protected part of the system. This could not be tested without a car.' },
   19: { from: 8, text: 'Some cars with factory wireless CarPlay restart while driving with this app installed.' },
   25: { from: 6, text: 'Restarts v70 and v74 systems over and over. Use the Android Auto that is built into these versions.' }
 }
