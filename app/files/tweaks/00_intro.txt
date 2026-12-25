@@ -13,7 +13,7 @@ hwclock --hctosys
 # AIO Variables
 AIO_VER=2.8.6
 AIO_DATE=2026.12.14
-# Latest Mazda Connect firmware verified with these tweaks (Gen-6 / NA)
+# Latest Mazda Connect firmware these tweaks support, not all are tested on it
 FW_TARGET=74.00.324A
 # Android Auto Headunit App Version
 AA_VER=1.13

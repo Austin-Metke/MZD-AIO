@@ -10,7 +10,10 @@ if ! (restore_org /jci/gui/common/controls/StatusBar/css/StatusBarCtrl.css)
 then
   log_message "===              No backup found for StatusBarCtrl.css                ==="
 fi
-if ! (restore_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_remove_lines ${STATUSBAR_JS} date || v74_undo_copy ${STATUSBAR_JS} date
+elif ! (restore_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js)
 then
   log_message "===     No backup found, No changes were made to StatusBarCtrl.js     ==="
 fi
@@ -24,7 +27,10 @@ then
   cp -a "${MYDIR}/config_org/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRoaming.png" /jci/gui/common/images/icons/
   log_message "===           Copied original IcnSbRoaming.png from USB Drive         ==="
 fi
-if ! (restore_org /jci/gui/framework/js/Utility.js)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_remove_lines ${UTILITY_JS} date || v74_undo_copy ${UTILITY_JS} date
+elif ! (restore_org /jci/gui/framework/js/Utility.js)
 then
   log_message "===        No backup found, no changes were made to Utility.js        ==="
 fi

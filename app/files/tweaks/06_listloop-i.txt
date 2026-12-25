@@ -1,3 +1,10 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  show_message "INSTALL LIST_LOOP_MOD ..."
+  log_message "=========************** INSTALL LIST_LOOP_MOD ... *************=========="
+  v74_undo_copy ${LIST2_JS} listloop
+  v74_listloop_install || v74_skipped "LIST LOOP"
+else
 backup_org /jci/gui/common/controls/List2/js/List2Ctrl.js
 # list_loop_mod
 show_message "INSTALL LIST_LOOP_MOD ..."
@@ -32,3 +39,4 @@ fi
 
 log_message "=======************ END INSTALLATION OF LIST_LOOP_MOD ************======="
 log_message " "
+fi

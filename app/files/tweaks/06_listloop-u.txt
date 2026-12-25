@@ -1,3 +1,9 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  show_message "REMOVE LIST_LOOP_MOD  ..."
+  log_message "========*********      UNINSTALL LIST_LOOP_MOD ...      ********========="
+  v74_remove_lines ${LIST2_JS} listloop || v74_undo_copy ${LIST2_JS} listloop
+else
 # remove List_Loop_Mod
 show_message "REMOVE LIST_LOOP_MOD  ..."
 log_message "========*********      UNINSTALL LIST_LOOP_MOD ...      ********========="
@@ -21,3 +27,4 @@ else
 fi
 log_message "=====********      END UNINSTALLATION OF LIST_LOOP_MOD      *******======"
 log_message " "
+fi
