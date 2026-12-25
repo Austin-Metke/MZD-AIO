@@ -5,7 +5,7 @@ var spdColorOptions = []
 var spdCtrlOptions = []
 var spdBarCtrlOptions = []
 var spdExtraOptions = []
-var barColorFile = ''
+var barColorHeader = ''
 var speedoOps = {
   lang: { id: null },
   xph: { id: 11 },
@@ -186,7 +186,7 @@ spdCtrlHTML += '<div class="multictrl-select" ng-show="user.spdExtra.speedoctrls
 spdCtrlHTML += '<div class="multictrl-holdselect" ng-show="user.spdExtra.speedoctrls===\'Classic\'">Hold Select: <select ng-model="user.multictrl.classic.hold.select" id="ClassicHoldSelect">' + spdCtrlOptions.join('') + '</select></div>'
 
 // Start of the Bar Color Theme File
-barColorFile += '/* barThemes.css - Customize Bar Speedometer Color Themes\n* Any Valid CSS Colors Can Be Used Examples:\n* Names -    Ex: blue;\n* Hex -      Ex: #00ff66;\n* RGB -      Ex: rgb(100, 255, 0);\n* HSL -      Ex: hsl(248, 53%, 58%);\n* For More Info On CSS Colors Visit https://www.w3schools.com/colors/colors_names.asp\n* Each Theme Has 3 Colors In This Order:\n* Primary - Color of Values\n* Secondary - Color of Labels/Units\n* Border-Color - Color of the Box Borders\n* If you know CSS then have fun with it\n* CSS is a very forgiving language any errors in this file will be ignored\n*/\n'
+barColorHeader += '/* barThemes.css - Customize Bar Speedometer Color Themes\n* Any Valid CSS Colors Can Be Used Examples:\n* Names -    Ex: blue;\n* Hex -      Ex: #00ff66;\n* RGB -      Ex: rgb(100, 255, 0);\n* HSL -      Ex: hsl(248, 53%, 58%);\n* For More Info On CSS Colors Visit https://www.w3schools.com/colors/colors_names.asp\n* Each Theme Has 3 Colors In This Order:\n* Primary - Color of Values\n* Secondary - Color of Labels/Units\n* Border-Color - Color of the Box Borders\n* If you know CSS then have fun with it\n* CSS is a very forgiving language any errors in this file will be ignored\n*/\n'
 classicSpeedoTmplt.sort(function (a, b) {
   return a.pos - b.pos
 })

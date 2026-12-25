@@ -37,6 +37,9 @@ restore_full()
   fi
 }
 [ $COMPAT_GROUP -eq 6 ] && v70_integrity_check
+# v74: take the changes out of the system files, this also works without backups
+mount -o rw,remount /tmp/mnt/resources
+[ $COMPAT_GROUP -eq 8 ] && v74_remove_all
 log_message "*************************************************************************"
 log_message "********************* BEGIN FULL SYSTEM RESTORE *************************"
 log_message "*************************************************************************"
@@ -155,6 +158,8 @@ if (restore_full /jci/gui/common/js/Common.js)
 then
   log_message "==============*********** Common.js RESTORED ***********================="
 fi
+# The backup can already contain the change made by TouchTune
+sed -i 's|// MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed"|"Global.AtSpeed"|' /jci/gui/common/js/Common.js
 if (restore_full /jci/gui/apps/diag/controls/Test/js/TestCtrl.js)
 then
   log_message "============*********** TestCtrl.js RESTORED ***********================="
@@ -188,7 +193,8 @@ if (restore_full /jci/gui/common/css/common.css)
 then
   log_message "=============*********** Common.css RESTORED ***********================="
 fi
-if grep -Fq "keyframes slide" /jci/gui/common/css/common.css
+sed -i "/.. MZD-AIO-TI CSS ../,/.. END AIO CSS ../d" /jci/gui/common/css/common.css
+if [ $COMPAT_GROUP -ne 8 ] && grep -Fq "keyframes slide" /jci/gui/common/css/common.css
 then
   cp -a ${MYDIR}/config_org/BackgroundRotator/jci/gui/common/css/common.css /jci/gui/common/css/
   log_message "=======******* Common.css RESTORED FROM USB FALLBACK **********=========="
@@ -365,6 +371,18 @@ echo "#!/bin/sh" > ${STAGE_WIFI}
 #   log_message "===========************* jci-fw.js RESTORED ****************============="
 # fi
 show_message "RESTORE ALL INFOTAINMENT COLORS AND IMAGES\n(BACK TO RED) ..."
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  # v74: the pictures on the USB are from older firmware, use the car's own
+  v74_put_back_all
+  rm -f /jci/nng/ux/_skin_jci_bluedemo.zip /jci/gui/common/images/*.aio
+  [ -L /bin/adb ] && [ ! -e /bin/adb ] && rm -f /bin/adb
+  sed -i '/# Allow ScreenCast rule/d; /--dport 53515 /d' /jci/scripts/jci-fw.sh
+  if [ $DEL_BAKUPS -eq 1 ] && ! ls "${V74_KEPT}"/*.list > /dev/null 2>&1
+  then
+    rm -rf "${V74_KEPT}"
+  fi
+else
 cp -a ${MYDIR}/config_org/safety-warning-reverse-camera/jci/nativegui/images /jci/nativegui
 log_message "=======******* SAFETY WARNING FROM REVERSE CAMERA RESTORED *******======="
 cp -a ${MYDIR}/config_org/transparent-parking-sensor/jci/nativegui/images  /jci/nativegui
@@ -393,6 +411,7 @@ then
 fi
 cp -a "${MYDIR}/config_org/background.png" /jci/gui/common/images
 log_message "============******** RESTORED ORIGINAL BACKGROUND ***********============"
+fi
 mount -o rw,remount /tmp/mnt/resources
 sleep 2
 rm -rf /tmp/mnt/resources/aio

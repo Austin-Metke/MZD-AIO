@@ -4,6 +4,7 @@ log_message "=======************   UNINSTALL BIGGER ALBUM ART ...  ************=
 
 # Remove CSS
 remove_aio_css /jci/gui/common/controls/NowPlaying4/css/NowPlaying4Ctrl.css BIGGERALBM
+[ $COMPAT_GROUP -eq 8 ] && v74_put_back albumart
 
 # Look for old installations (pre v2.2.4)
 if grep -Fq "max-height: 210px" /jci/gui/common/controls/NowPlaying4/css/NowPlaying4Ctrl.css && ! (restore_org /jci/gui/common/controls/NowPlaying4/css/NowPlaying4Ctrl.css)

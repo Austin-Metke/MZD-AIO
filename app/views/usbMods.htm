@@ -1,0 +1,125 @@
+<!--
+- MZD-AIO-TI
+- USB Mod Installer - modern feature selector
+- Tick the mods you want, then "Install to USB" to build a single drive
+- that carries run.sh + autorun.conf + the selected mod modules.
+-->
+<div class="usbmods">
+  <h1>USB mods</h1>
+  <p class="step-intro">Tools that run from the USB drive while it is plugged in. Nothing is installed in the car.</p>
+  <div class="note">
+    These need the autorun script in the car. Install it first with <a href ng-click="autorestore('autorun')">Autorun and recovery</a>. None of them has been tested on v74.
+  </div>
+
+  <div class="usbmods-grid">
+
+    <!-- Wireless Android Auto -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.aa}">
+      <label class="mod-main">
+        <span class="mod-ico icon-android"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wireless Android Auto</span>
+          <span class="mod-desc">Android Auto head-unit app. Works over USB, or wirelessly when Wi-Fi is on.</span>
+          <span class="mod-desc tweak-warning" ng-if="status({ key: 25 }) === 'unavailable'">{{warning({ key: 25 })}}</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.aa" ng-disabled="status({ key: 25 }) === 'unavailable'"><span class="track"></span></span>
+      </label>
+      <div class="mod-subs" ng-if="user.usbmods.aa">
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaWifi">
+          <span class="icon-signal_wifi_4_bar"></span> Wi-Fi (wireless) transport
+          <small>Falls back to USB when Wi-Fi is off</small></label>
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaCarGPS">
+          <span class="icon-location2"></span> Disable car GPS
+          <small>Use the phone's GPS only</small></label>
+        <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaRevGPS">
+          <span class="icon-compass2"></span> Reverse compass
+          <small>Fix a reversed heading in navigation</small></label>
+      </div>
+    </div>
+
+    <!-- Ethernet SSH -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.sshEth}">
+      <label class="mod-main">
+        <span class="mod-ico icon-settings_input_antenna"></span>
+        <span class="mod-text">
+          <span class="mod-title">Ethernet SSH</span>
+          <span class="mod-desc">Wired SSH over a USB-Ethernet dongle. CMU 192.168.42.1, port 24000.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.sshEth"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Wi-Fi AP SSH -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.sshWifi}">
+      <label class="mod-main">
+        <span class="mod-ico icon-podcast"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wi-Fi AP SSH</span>
+          <span class="mod-desc">Starts the Wi-Fi access point and SSH on port 7777 (192.168.53.1).</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.sshWifi"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Wi-Fi AP Toggle -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.wifiAP}">
+      <label class="mod-main">
+        <span class="mod-ico icon-wifi"></span>
+        <span class="mod-text">
+          <span class="mod-title">Wi-Fi AP Toggle</span>
+          <span class="mod-desc">Turn the car's Wi-Fi access point on.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.wifiAP"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- SSH over ADB -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.adb}">
+      <label class="mod-main">
+        <span class="mod-ico icon-usb3"></span>
+        <span class="mod-text">
+          <span class="mod-title">SSH over ADB</span>
+          <span class="mod-desc">SSH through Android Debug Bridge on port 2222.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.adb"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Screenshots -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.screenshots}">
+      <label class="mod-main">
+        <span class="mod-ico icon-pictures"></span>
+        <span class="mod-text">
+          <span class="mod-title">Screenshots</span>
+          <span class="mod-desc">Capture the CMU screen to the drive.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.screenshots"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Memory Logging -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.memlog}">
+      <label class="mod-main">
+        <span class="mod-ico icon-chart"></span>
+        <span class="mod-text">
+          <span class="mod-title">Memory Logging</span>
+          <span class="mod-desc">Log memory usage to the drive for diagnostics.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.memlog"><span class="track"></span></span>
+      </label>
+    </div>
+
+    <!-- Dryrun test -->
+    <div class="mod-card" ng-class="{'on': user.usbmods.dryrun}">
+      <label class="mod-main">
+        <span class="mod-ico icon-checkmark"></span>
+        <span class="mod-text">
+          <span class="mod-title">Autorun Test (dry run)</span>
+          <span class="mod-desc">Pops a dialog confirming autorun works. Recommended.</span>
+        </span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.dryrun"><span class="track"></span></span>
+      </label>
+    </div>
+
+  </div>
+</div>
