@@ -11,6 +11,8 @@ if grep -Fq "//\"Global.AtSpeed" /jci/gui/common/js/Common.js
 then
   sed -i 's/\/\/.Global.AtSpeed/"Global.AtSpeed/g' /jci/gui/common/js/Common.js
 fi
+# The same change made by TouchTune, or by AIO on v74
+sed -i 's|// MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed"|"Global.AtSpeed"|' /jci/gui/common/js/Common.js
 
 log_message "====***** END UNINSTALLATION OF REMOVE TOUCHSCREEN RESTRICTION  *****===="
 log_message " "

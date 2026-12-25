@@ -157,6 +157,8 @@ if (restore_full /jci/gui/common/js/Common.js)
 then
   log_message "==============*********** Common.js RESTORED ***********================="
 fi
+# The backup can already contain the change made by TouchTune
+sed -i 's|// MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed"|"Global.AtSpeed"|' /jci/gui/common/js/Common.js
 if (restore_full /jci/gui/apps/diag/controls/Test/js/TestCtrl.js)
 then
   log_message "============*********** TestCtrl.js RESTORED ***********================="

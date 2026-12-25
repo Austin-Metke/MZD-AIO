@@ -132,7 +132,7 @@ install_allowed()
       sleep 5
       killall -q jci-dialog
       /jci/tools/jci-dialog --confirm --title="NOT TESTED ON ${CMU_SW_VER}" --text="${1}\nHAS NOT BEEN TESTED ON YOUR FIRMWARE\n\n***** INSTALL AT YOUR OWN RISK! *****" --ok-label="INSTALL" --cancel-label="SKIP"
-      if [ $? != 1 ]
+      if [ $? = 0 ]
       then
         log_message "***** ${1} Not Tested On ${CMU_SW_VER}... Install Chosen In The Car *****"
         return 0
@@ -145,6 +145,15 @@ install_allowed()
     return 1
   fi
   return 0
+}
+# For tweaks that are known to break newer firmware: pass the last compatibility
+# group that works and the name, returns 1 if this car is newer
+works_up_to()
+{
+  [ $COMPAT_GROUP -le ${1} ] && return 0
+  show_message "${2} DOES NOT WORK ON ${CMU_SW_VER}\nTHIS TWEAK WILL NOT BE INSTALLED!"
+  log_message "***** ${2} Does Not Work On ${CMU_SW_VER}... Install Skipped *****"
+  return 1
 }
 remove_aio_css()
 {
@@ -581,6 +590,14 @@ remove_app_json()
     log_message "===                    Updated nativeApps.js                          ==="
   fi
 }
+# The USB drive can be started in more than one way (aio-start.sh, recovery
+# scripts), never install twice at the same time
+if ! mkdir /tmp/aio-tweaks.guard 2>/dev/null
+then
+  echo "Another AIO installation is already running"
+  exit 0
+fi
+trap 'rmdir /tmp/aio-tweaks.guard 2>/dev/null' 0
 # disable watchdog and allow write access
 echo 1 > /sys/class/gpio/Watchdog\ Disable/value
 mount -o rw,remount /
@@ -663,9 +680,15 @@ if [ $COMPAT_GROUP -eq 7 ]
 then
   sleep 2
   show_message_OK "WARNING! VERSION ${CMU_SW_VER} DETECTED\nAIO COMPATIBILITY HAS ONLY BEEN TESTED UP TO V70.00.352\nIF YOU ARE RUNNING A LATER FW VERSION\n***** USE EXTREME CAUTION!! *****\n***** CONTINUE AT YOUR OWN RISK *****"
+elif [ $COMPAT_GROUP -eq 8 ] && ! echo "${CMU_SW_VER}" | grep -q "^74\.00\.324"
+then
+  # Mazda has no public firmware package to repair these versions with
+  sleep 2
+  show_message_OK "WARNING! VERSION ${CMU_SW_VER} DETECTED\nAIO WAS MADE FOR V74.00.324\nIF SOMETHING BREAKS ON OTHER V74 VERSIONS THERE IS\nNO FIRMWARE DOWNLOAD TO REPAIR THE SYSTEM WITH\n***** CONTINUE AT YOUR OWN RISK *****"
 elif [ $COMPAT_GROUP -ne 0 ]
 then
-  if [ $SKIPCONFIRM -eq 1 ]
+  # AIO_CONFIRMED: INSTALL was already chosen in the dialog of aio-start.sh
+  if [ $SKIPCONFIRM -eq 1 ] || [ "${AIO_CONFIRMED:-0}" = "1" ]
   then
     show_message "MZD-AIO-TI v.${AIO_VER}\nDetected compatible version ${CMU_SW_VER}\nContinuing Installation..."
     sleep 5

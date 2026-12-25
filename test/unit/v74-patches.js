@@ -192,6 +192,33 @@ ${commands}
     expect(read(UTILITY).trimEnd()).to.equal(org(UTILITY).trimEnd()) // awk ends the last line
   })
 
+  // TouchTune only accepts a Common.js that is exactly the stock file or its own
+  it('changes Common.js for touch while driving exactly like TouchTune', () => {
+    const file = path.join(jci, 'gui/common/js/Common.js')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.mkdirSync(path.join(jci, 'scripts'))
+    for (const setter of ['set_speed_restriction_config.sh', 'set_lvds_speed_restriction_config.sh']) {
+      fs.writeFileSync(path.join(jci, 'scripts', setter), '#!/bin/sh\n', { mode: 0o755 })
+    }
+    const stockFile = fs.readFileSync(path.join(stock, 'Common.js.org'), 'utf8')
+    const line = '        "Global.AtSpeed" : this._AtSpeedMsgHandler.bind(this),\n'
+    const touchTune = stockFile.replace(line, '        // MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed" : this._AtSpeedMsgHandler.bind(this),\n')
+    expect(touchTune).to.not.equal(stockFile)
+    const tweak = (name) => run(`COMPAT_GROUP=8; KEEP_SPEED_RESTRICT=0; ENABLE_DVD=0\n${fs.readFileSync(path.join(tweaks, name), 'utf8').replace(/([^\w}/.]|^)\/jci\//gm, `$1${jci}/`)}`)
+    fs.writeFileSync(file, stockFile)
+    tweak('01_touchscreen-i.txt')
+    expect(fs.readFileSync(file, 'utf8')).to.equal(touchTune)
+    tweak('01_touchscreen-i.txt') // also what happens on a car that has TouchTune
+    expect(fs.readFileSync(file, 'utf8')).to.equal(touchTune)
+    tweak('01_touchscreen-u.txt')
+    expect(fs.readFileSync(file, 'utf8')).to.equal(stockFile)
+    // The way AIO wrote it before
+    fs.writeFileSync(file, stockFile.replace(' "Global.AtSpeed', ' //"Global.AtSpeed'))
+    tweak('01_touchscreen-i.txt')
+    tweak('01_touchscreen-u.txt')
+    expect(fs.readFileSync(file, 'utf8')).to.equal(stockFile)
+  })
+
   // The tweak scripts themselves, as they end up in tweaks.sh
   function runTweaks (files, group = 8) {
     const fallback = (dir) => path.join(tweaks, dir)

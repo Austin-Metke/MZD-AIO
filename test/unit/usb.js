@@ -49,12 +49,31 @@ describe('(unit) usb', () => {
     expect((await usb.findCopyErrors(path.join(tmp, 'from'), path.join(tmp, 'to'))).sort()).to.deep.equal([path.join('dir', 'b'), path.join('dir', 'c')])
   })
 
-  it('finds a script of an earlier build that the car would still run', async () => {
+  it('copies a build and reports the progress', async () => {
+    write('from/a.sh', 'abc')
+    write('from/dir/sub/b', '12345')
+    const progress = []
+    await usb.copyBuild(path.join(tmp, 'from'), path.join(tmp, 'to'), (...args) => progress.push(args))
+    expect(fs.readFileSync(path.join(tmp, 'to/dir/sub/b'), 'utf8')).to.equal('12345')
+    expect(progress[progress.length - 1]).to.deep.equal([8, 8])
+  })
+
+  it('finds what the car would still start from an earlier use of the drive', async () => {
     write('from/run.sh', 'new')
-    write('to/run.sh', 'MZD-AIO-TI')
-    write('to/tweaks.sh', '# MZD-AIO-TI')
-    expect(await usb.findOldScripts(path.join(tmp, 'from'), path.join(tmp, 'to'))).to.deep.equal([{ file: 'tweaks.sh', aio: true }])
-    fs.writeFileSync(path.join(tmp, 'to/tweaks.sh'), 'something else')
-    expect(await usb.findOldScripts(path.join(tmp, 'from'), path.join(tmp, 'to'))).to.deep.equal([{ file: 'tweaks.sh', aio: false }])
+    write('from/new.up', '')
+    write('to/run.sh', 'old')
+    write('to/new.up', '')
+    write('to/tweaks.sh', '# tweaks.sh - MZD-AIO-TI')
+    write('to/cmu_dataretrieval.up', '')
+    write('to/firmware 74.up', '')
+    write('to/photo.jpg', '')
+    const old = await usb.findOldScripts(path.join(tmp, 'from'), path.join(tmp, 'to'))
+    expect(old.sort((a, b) => a.file < b.file ? -1 : 1)).to.deep.equal([
+      { file: 'cmu_dataretrieval.up', aio: true }, { file: 'firmware 74.up', aio: false }, { file: 'tweaks.sh', aio: true }
+    ])
+  })
+
+  it('does not claim to have ejected a folder that is no drive', async () => {
+    expect(await usb.eject(path.join(tmp, 'nothing'), 'linux')).to.equal(false)
   })
 })
