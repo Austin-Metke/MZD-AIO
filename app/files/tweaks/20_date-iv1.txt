@@ -1,3 +1,8 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  show_message "DATE_TO_STATUSBAR MOD V1 IS ONLY FOR FW V55 - V59\nTWEAK SKIPPED"
+  log_message "===     date_to_statusbar_mod v1 is not compatible with v74, skipped  ==="
+else
 backup_org /jci/gui/framework/js/Utility.js
 backup_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
 backup_org /jci/gui/common/controls/Sbn/css/SbnCtrl.css
@@ -66,3 +71,4 @@ fi
 
 log_message "===***  END INSTALLATION OF DATE_TO_STATUSBAR_MOD_V1.0 BY DIGINIX  ***==="
 log_message " "
+fi

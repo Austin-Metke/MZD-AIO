@@ -1,3 +1,15 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  # v74: sort the list after the original code has built it
+  show_message "CHANGE ORDER OF AUDIO SOURCE LIST ..."
+  log_message "======****** INSTALL CHANGE ORDER OF AUDIO SOURCE LIST ... *******======="
+  if v74_audio_install "${MYDIR}/config/audio_order_AND_no_More_Disclaimer/systemApp.js.audio"
+  then
+    cp -a "${MYDIR}/config/audio_order_AND_no_More_Disclaimer/systemApp.js.audio" /jci/gui/apps/system/js/
+  else
+    v74_skipped "ORDER OF AUDIO SOURCES"
+  fi
+else
 backup_org /jci/gui/apps/system/js/systemApp.js
 # change order of the audio source list
 log_message "======****** INSTALL CHANGE ORDER OF AUDIO SOURCE LIST ... *******======="
@@ -64,3 +76,4 @@ then
 fi
 log_message "====****** END INSTALLATION OF ORDER OF THE AUDIO SOURCE LIST ******====="
 log_message " "
+fi

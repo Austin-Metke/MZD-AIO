@@ -71,7 +71,7 @@ remove_casdk_app()
   fi
 }
 # Compatibility check falls into 8 groups:
-# 74.00.XXX+ ($COMPAT_GROUP=8 *Only tweaks tested on v74 are installed*)
+# 74.00.XXX+ ($COMPAT_GROUP=8 *Tweaks not tested on v74 are skipped*)
 # 70.00.336+ ($COMPAT_GROUP=7 *Temporary, until tested*)
 # 70.00.XXX ($COMPAT_GROUP=6)
 # 59.00.5XX ($COMPAT_GROUP=5)
@@ -82,7 +82,7 @@ remove_casdk_app()
 compatibility_check()
 {
   _VER=$(get_cmu_ver)
-  _VER_EXT=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 3)
+  _VER_EXT=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 3 | tr -cd '0-9')
   _VER_MID=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 2)
   if [ $_VER_MID -ne "00" ] # Only development versions have numbers other than '00' in the middle
   then
@@ -115,17 +115,31 @@ compatibility_check()
     fi
   elif [ $_VER -ge 74 ]
   then
-    echo 8 && return # v74 uses the v70 tweak files, untested tweaks are skipped
+    echo 8 && return # v74 changes the original files (00_v74.txt), untested tweaks are skipped
   else
     echo 0
   fi
 }
 # Tweaks that have not been tested on v74 are skipped on v74+
 # pass the tweak name, returns 1 if the tweak should not be installed
+# With ALLOW_UNTESTED=1 (chosen when building) the car asks for each one instead
 install_allowed()
 {
   if [ $COMPAT_GROUP -eq 8 ]
   then
+    if [ "${ALLOW_UNTESTED:-0}" = "1" ]
+    then
+      sleep 5
+      killall -q jci-dialog
+      /jci/tools/jci-dialog --confirm --title="NOT TESTED ON ${CMU_SW_VER}" --text="${1}\nHAS NOT BEEN TESTED ON YOUR FIRMWARE\n\n***** INSTALL AT YOUR OWN RISK! *****" --ok-label="INSTALL" --cancel-label="SKIP"
+      if [ $? != 1 ]
+      then
+        log_message "***** ${1} Not Tested On ${CMU_SW_VER}... Install Chosen In The Car *****"
+        return 0
+      fi
+      log_message "***** ${1} Not Tested On ${CMU_SW_VER}... Skipped In The Car *****"
+      return 1
+    fi
     show_message "${1} HAS NOT BEEN TESTED ON ${CMU_SW_VER}\nTHIS TWEAK WILL NOT BE INSTALLED!"
     log_message "***** ${1} Not Tested On ${CMU_SW_VER}... Install Skipped *****"
     return 1
@@ -192,6 +206,26 @@ space_check()
   then
     rootfs_full_message
   fi
+}
+# Backups in resources survive a firmware update, but they belong to the old
+# firmware: restoring them would roll back parts of the update. Move them aside.
+check_backup_firmware()
+{
+  [ -d "${NEW_BKUP_DIR}" ] || return 0
+  _stamp=$(cat "${NEW_BKUP_DIR}/firmware" 2>/dev/null)
+  if [ -z "${_stamp}" ] && [ $COMPAT_GROUP -eq 8 ] && [ "$(md5sum "${NEW_BKUP_DIR}/systemApp.js.org" 2>/dev/null | cut -d ' ' -f 1)" = "285393f1fda88a777a5aab112620a818" ]
+  then
+    _stamp="v70" # Made by an AIO version that did not save the firmware version
+  fi
+  if [ -n "${_stamp}" ] && [ "${_stamp}" != "${CMU_SW_VER}" ]
+  then
+    _old="${NEW_BKUP_DIR}_${_stamp}"
+    [ -e "${_old}" ] && _old="${_old}_$(date +%s)"
+    mv "${NEW_BKUP_DIR}" "${_old}"
+    mkdir -p "${NEW_BKUP_DIR}"
+    log_message "===  Backups from firmware ${_stamp} moved to ${_old}  ==="
+  fi
+  echo "${CMU_SW_VER}" > "${NEW_BKUP_DIR}/firmware"
 }
 # Make a ".org" backup
 # pass the full file path
@@ -659,6 +693,7 @@ log_message " "
 log_message "======***********    BEGIN PRE-INSTALL OPERATIONS ...    **********======"
 mount -o rw,remount /tmp/mnt/resources/
 log_message "================== Remounted /tmp/mnt/resources ========================="
+check_backup_firmware
 
 # disable watchdogs in /jci/sm/sm.conf to avoid boot loops if something goes wrong
 if [ ! -e /jci/sm/sm.conf.org ]

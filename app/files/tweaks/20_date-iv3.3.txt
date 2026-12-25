@@ -1,9 +1,23 @@
-backup_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
+INSTALL_DATE=1
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  # v74: add the date to the original files. Without it the styles are not needed
+  v74_undo_copy ${UTILITY_JS} date
+  v74_undo_copy ${STATUSBAR_JS} date
+  if ! v74_date_install "${DATE_FORMAT}"
+  then
+    v74_skipped "DATE TO STATUSBAR"
+    INSTALL_DATE=0
+  fi
+fi
+if [ $INSTALL_DATE -eq 1 ]
+then
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
 backup_org /jci/gui/common/controls/Sbn/css/SbnCtrl.css
 backup_org /jci/gui/common/controls/StatusBar/css/StatusBarCtrl.css
 #backup_org /jci/gui/common/controls/StatusBar/images/StatusBarBg.png
 #backup_org /jci/gui/common/images/icons/IcnSbRoaming.png
-backup_org /jci/gui/framework/js/Utility.js
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/framework/js/Utility.js
 # date_to_statusbar_mod_V3.3 by Trez
 # Changes by Trezdog44:
 # v3.3 Less file replacement for better Compatibility
@@ -87,7 +101,10 @@ cp -a "${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRo
 log_message "===      Copied /jci/gui/common/images/icons/IcnSbRoaming.png         ==="
 
 # Utility.js determines the date format
-if [ $DATE_FORMAT -eq 2 ]
+if [ $COMPAT_GROUP -eq 8 ]
+then
+	log_message "===        v74: Date already added to the original Utility.js         ==="
+elif [ $DATE_FORMAT -eq 2 ]
 then
 	# For mm/dd
 	cp -a "${MYDIR}/config/date-to-statusbar_mod/jci/gui/framework/js/Utility.v2.3.js" /jci/gui/framework/js/Utility.js
@@ -112,7 +129,10 @@ then
 	/jci/tools/jci-dialog --confirm --title="DATE TO STATUSBAR" --text="YOUR FW VERSION IS ${CMU_SW_VER}\nDATE TO STATUSBAR TWEAK HAS ONLY\n BEEN TESTED UP TO V70.00.335\n\n***** INSTALL AT YOUR OWN RISK! *****" --ok-label="INSTALL" --cancel-label="SKIP"
 	STATUSBAR_COPY=$?
 fi
-if [ $STATUSBAR_COPY -eq 0 ]
+if [ $COMPAT_GROUP -eq 8 ]
+then
+	log_message "===     v74: Date already added to the original StatusBarCtrl.js      ==="
+elif [ $STATUSBAR_COPY -eq 0 ]
 then
 	cp -a "${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js" /jci/gui/common/controls/StatusBar/js
   log_message "===                     Copied StatusBarCtrl.js                       ==="
@@ -123,3 +143,4 @@ fi
 
 log_message "======********* END INSTALLATION OF DATE TO STATUSBAR MOD  ********======"
 log_message " "
+fi
