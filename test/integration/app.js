@@ -54,7 +54,10 @@ describe('(integration) MZD-AIO-TI', function () {
   it('opens the main window with the tweak list', async () => {
     expect(await page.evaluate(() => document.querySelector('#mzd-title').textContent)).to.include(`v${pjson.version}`)
     expect(await page.evaluate(() => document.querySelectorAll('input[id^="IN"]').length)).to.be.above(20)
-    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())).to.equal(true)
+    // The window is shown once the page has loaded completely
+    const visible = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())
+    for (let i = 0; i < 100 && !await visible(); i++) await page.waitForTimeout(100)
+    expect(await visible()).to.equal(true)
     expect(pageErrors).to.deep.equal([])
   })
 
