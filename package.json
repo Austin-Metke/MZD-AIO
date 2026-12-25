@@ -2,7 +2,7 @@
   "name": "MZD-AIO-TI",
   "productName": "MZD All In One Tweaks Installer",
   "description": "An Installer/Uninstaller for Over 50 System Tweaks for the Mazda MZD Infotainment System.",
-  "version": "2.9.0",
+  "version": "2.9.0-beta.1",
   "homepage": "https://github.com/Austin-Metke/MZD-AIO",
   "license": "GPL-3.0",
   "main": "main.js",

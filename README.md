@@ -6,14 +6,41 @@ Download: [Releases](https://github.com/Austin-Metke/MZD-AIO/releases)
 
 #### Installer and uninstaller for several different system tweaks for Mazda MZD Infotainment System
 
- [How To Install](#how-to-install)
+ [How To Install](#how-to-install) · [What's new in this fork](#whats-new-in-this-fork) · [Changelog](CHANGELOG.md)
 
-AIO Rebuilt with [Electron] & [AngularJS][mazdatweaks.com]  
-Included Translator & Photo-Joiner (for background rotator tweak)
+| Choose your firmware | Choose your tweaks |
+| --- | --- |
+| ![The app asks which firmware the car has](docs/screenshots/car.png) | ![A list of tweaks with Install and Uninstall buttons](docs/screenshots/tweaks.png) |
 
-### Special thanks to all the developers out there that made this possible!
+| Dark mode | Ready for the car |
+| --- | --- |
+| ![The list of tweaks in dark mode](docs/screenshots/tweaks-dark.png) | ![The finished USB drive with the steps to follow in the car](docs/screenshots/drive-ready.png) |
 
-### And of course, Thanks to @Siutsch for [AIO 1.x][1]
+## Thank you, Trezdog44
+
+This is a fork of [MZD-AIO by Trevelopment](https://github.com/Trevelopment/MZD-AIO). Trevor G Martin (Trezdog44) turned a collection of separate scripts into an app that Mazda owners could use, and maintained it for years. Most of the tweaks, the installer script and the speedometer in this version come from that work. Thank you for building it and for sharing it under the GPL, which is what makes this fork possible.
+
+Thanks also to:
+
+- **Siutsch** for [AIO 1.x][1], where it all started.
+- **Miatafy** for [TouchTune](https://github.com/Miatafy/TouchTune), whose method starts the installation without a keyboard.
+- **Everyone who wrote the original tweaks.** They are named in the [list of original tweaks](#list-of-original-tweaks).
+
+Please report problems with this version [here](https://github.com/Austin-Metke/MZD-AIO/issues), not to the original project.
+
+## What's new in this fork
+
+Compared with the original 2.8.6:
+
+- **No keyboard in the car.** On firmware 59.00.502 and newer, a launcher on the USB drive starts the installation. You confirm by touch or with the commander knob. Not confirmed on 59.00.502 to 70, see [Firmware](#firmware).
+- **Support for firmware 74.00.324.** Tweaks change single lines of Mazda's own files instead of replacing them with files from older firmware. Tweaks that break your firmware are blocked, untested ones are marked.
+- **Cleaner uninstall on v74.** The car's own pictures and colours are kept and put back.
+- **A new app.** Four steps lead from your firmware to a finished USB drive, with search, dark mode and instructions for the car. The app checks the drive, copies the files, verifies them and ejects the drive.
+- **USB Mod Installer.** One USB drive for wireless Android Auto, SSH over an Ethernet adapter and other mods.
+- **Up-to-date foundations.** Electron 6 was replaced with Electron 44, unused and outdated parts were removed, and the color schemes are included instead of downloaded.
+- **Automatic tests.** Every change is tested and built on Windows and Linux. The macOS build is set up too.
+
+**This version is a beta.** The tweaks were tested on a copy of the real 74.00.324A system on a computer, not in a car.
 
 ##### (Mazda 2 (DJ), Mazda 3 (BM), Mazda 6 (GJ), Mazda CX-3 (DK), Mazda CX-5 (KE), Mazda MX-5 Roadster (ND) and Mazda CX-9 (TC))
 
@@ -261,6 +288,8 @@ After installation you can mirror the smartphone screen at the infotainment disp
 -----
 
 #### **What is 'MZD-AIO-TI'?**
+_Written by Trezdog44 for the original project:_
+
 My good friend Siutsch copied files from many different tweaks for his infotainment system and thought, it would be helpful if you could choose what tweaks you wanted to install or uninstall. He went on to develop a CMD based program to accomplish this and it worked well but lacked that modern app feel and faced other limitations.  As a developer, I felt like I should upgrade AIO into a full fledged desktop app but with the same underlying tweaks that we all know from [AIO v1.5.x][1]. It was around that time I came across [Electron] and I went on to develop MZD-AIO-TI.
 
 This Project has 2 particular aspects, user interface and the custom built installer script: **tweaks.sh** and associated files. @Siutsch and I continue to work together on that aspect to this project to optimize the tweaks.sh script for safety, efficiency, and in the future analysis.
@@ -627,10 +656,10 @@ http://www.mazda3hacks.com/doku.php?id=hacks:sourcelistorder
  4. Exit AA using on screen menu (last screen with speedo icon)
 
  ***
-[CHANGELOG]: (CHANGELOG.md)
-[Electron]: (http://electron.atom.io/)
-[AngularJS]: (https://angularjs.org/)    
-[MazdaTweaks.com]: (http://mazdatweaks.com/)
-[NodeJS]: (https://nodejs.org/)
-[Chromium]: (https://www.chromium.org/)
-[1]: (https://github.com/Siutsch/AIO---All-in-one-tweaks)
+[CHANGELOG]: CHANGELOG.md
+[Electron]: http://electron.atom.io/
+[AngularJS]: https://angularjs.org/    
+[MazdaTweaks.com]: http://mazdatweaks.com/
+[NodeJS]: https://nodejs.org/
+[Chromium]: https://www.chromium.org/
+[1]: https://github.com/Siutsch/AIO---All-in-one-tweaks
