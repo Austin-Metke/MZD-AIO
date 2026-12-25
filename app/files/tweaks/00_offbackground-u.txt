@@ -2,7 +2,10 @@
 show_message "REVERTING OFF SCREEN BACKGROUND IMAGE ..."
 log_message "======******** UNINSTALL OFF SCREEN BACKGROUND IMAGE ... ********========"
 
-if ! (restore_org /jci/gui/apps/system/controls/OffScreen/images/OffScreenBackground.png)
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_put_back offscreen
+elif ! (restore_org /jci/gui/apps/system/controls/OffScreen/images/OffScreenBackground.png)
 then
 	cp -a ${MYDIR}/config/OffScreenBackground.png /jci/gui/apps/system/controls/OffScreen/images/
 	log_message "===             Copied OffScreenBackground.png from USB               ==="

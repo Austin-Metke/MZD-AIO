@@ -7,8 +7,8 @@ backup_org /jci/gui/framework/js/Utility.js
 backup_org /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
 backup_org /jci/gui/common/controls/Sbn/css/SbnCtrl.css
 backup_org /jci/gui/common/controls/StatusBar/css/StatusBarCtrl.css
-backup_org /jci/gui/common/controls/StatusBar/images/StatusBarBg.png
-backup_org /jci/gui/common/images/icons/IcnSbRoaming.png
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/common/controls/StatusBar/images/StatusBarBg.png
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/common/images/icons/IcnSbRoaming.png
 # date_to_statusbar_mod_V1.0 by diginix
 show_message "INSTALL DATE_TO_STATUSBAR MOD V1 BY DIGINIX ..."
 log_message "=======***** INSTALL DATE_TO_STATUSBAR MOD V1 BY DIGINIX ... *****======="
@@ -58,7 +58,12 @@ then
 	log_message "===  Copied /jci/gui/common/controls/StatusBar/css/StatusBarCtrl.css  ==="
 	cp -a ${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/controls/StatusBar/js/StatusBarCtrl.v1.js /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js
 	log_message "===   Copied /jci/gui/common/controls/StatusBar/js/StatusBarCtrl.js   ==="
-	cp -a ${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRoaming.v2.png /jci/gui/common/images/icons/IcnSbRoaming.png
+	if [ $COMPAT_GROUP -eq 8 ]
+	then
+	  v74_swap_file date "${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRoaming.v2.png" jci/gui/common/images/icons/IcnSbRoaming.png
+	else
+	  cp -a ${MYDIR}/config/date-to-statusbar_mod/jci/gui/common/images/icons/IcnSbRoaming.v2.png /jci/gui/common/images/icons/IcnSbRoaming.png
+	fi
 	log_message "===        Copied /jci/gui/common/images/icons/IcnSbRoaming.png       ==="
 	cp -a ${MYDIR}/config/date-to-statusbar_mod/jci/gui/framework/js/Utility.v1.js /jci/gui/framework/js/Utility.js
 	log_message "===              Copied /jci/gui/framework/js/Utility.js              ==="

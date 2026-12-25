@@ -1,10 +1,15 @@
-backup_org /jci/gui/apps/system/controls/OffScreen/images/OffScreenBackground.png
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/apps/system/controls/OffScreen/images/OffScreenBackground.png
 # change off screen background image
 show_message "CHANGING OFF SCREEN BACKGROUND IMAGE ..."
 log_message "=====********** INSTALL OFF SCREEN BACKGROUND IMAGE ...  ***********====="
 if [ -s ${MYDIR}/config/OffScreenBackground.png ]
 then
-  cp -a ${MYDIR}/config/OffScreenBackground.png /jci/gui/apps/system/controls/OffScreen/images/
+  if [ $COMPAT_GROUP -eq 8 ]
+  then
+    v74_swap_file offscreen "${MYDIR}/config/OffScreenBackground.png" jci/gui/apps/system/controls/OffScreen/images/OffScreenBackground.png
+  else
+    cp -a ${MYDIR}/config/OffScreenBackground.png /jci/gui/apps/system/controls/OffScreen/images/
+  fi
   log_message "===                 Replaced Off Screen Background Image              ==="
 else
   show_message "ERROR MISSING OFF-SCREEN BACKGROUND FILE!!!"

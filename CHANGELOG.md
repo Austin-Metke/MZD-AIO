@@ -16,9 +16,16 @@
 - Tweaks change single lines of the files Mazda ships instead of replacing them with v70 files.
 - Tweaks that break or were not tested on the chosen firmware are blocked or marked.
 - The Android Auto app no longer installs or starts on v70 and v74 (endless restarts).
-- Tested against copies of the system files, not in a car.
+- Pictures and colours come back exactly as the car had them. Before, uninstalling put
+  pictures from older firmware on the car.
+- Audio order keeps CarPlay and Android Auto working when USB moves.
+- The diagnostics button, WiFi and SSH no longer bring in parts of older system files.
+- Remove Button Backgrounds is no longer marked as untested.
+- Installed and uninstalled on a copy of the real 74.00.324A system, not in a car.
 
 #### Fixes
+- MZD Meter and CastScreen were installed without files they need.
+- Uninstalling the status bar colors left the notification colors behind.
 - Speedometer in Slovak, the log of the last build, the WiFi access point configuration,
   drive detection and the update notice.
 - Wired SSH (USB mods) is only reachable over the Ethernet dongle, no longer over Wi-Fi.

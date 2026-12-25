@@ -2,7 +2,12 @@ show_message "INSTALL CUSTOM INFOTAINMENT THEME ..."
 log_message "===******** INSTALL CUSTOM INFOTAINMENT THEME (${COLORTHEME}) ... ********==="
 
 # Copy custom theme images
-cp -a ${MYDIR}/config/color-schemes/theme/jci /
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_swap colors "${MYDIR}/config/color-schemes/theme"
+else
+  cp -a ${MYDIR}/config/color-schemes/theme/jci /
+fi
 log_message "===                     ${COLORTHEME} Theme Applied                       ==="
 
 log_message "=======********** END INSTALLATION OF ${COLORTHEME} THEME ***********========"

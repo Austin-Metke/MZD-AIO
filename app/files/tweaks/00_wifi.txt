@@ -2,7 +2,15 @@ backup_org /jci/gui/apps/syssettings/js/syssettingsApp.js
 # Enable WIFI
 log_message "==========**************** START ENABLE WIFI ... *************==========="
 
-if grep -Fq "(framework.localize.REGIONS['NorthAmerica'])" /jci/gui/apps/syssettings/js/syssettingsApp.js
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  if v74_wifi_install
+  then
+    show_message "=== Wifi enabled ==="
+  else
+    v74_skipped "WIFI"
+  fi
+elif grep -Fq "(framework.localize.REGIONS['NorthAmerica'])" /jci/gui/apps/syssettings/js/syssettingsApp.js
 then
   cp /jci/gui/apps/syssettings/js/syssettingsApp.js "${MYDIR}/bakups/test/syssettingsApp_WIFI-before.js"
   LN=$(grep -n "if((region != (framework.localize.REGIONS\['NorthAmerica'\]) [&|]\{2\} (region != (framework.localize.REGIONS\['Japan'\]))))" /jci/gui/apps/syssettings/js/syssettingsApp.js | cut -d":" -f1)
