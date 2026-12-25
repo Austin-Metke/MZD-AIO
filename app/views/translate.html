@@ -3,14 +3,14 @@
   <link rel="stylesheet" href="./assets/css/translator.css">
 </head>
 <body ng-cloak>
-  <div id="header" style="" class="w3-orange">
+  <div id="header" class="aio-translate-head">
     <a href="#/">
       <span style="font-size:26px" class="icon-arrow-left w3-margin w3-xxlarge w3-display-topleft w3-padding w3-text-black w3-tooltip">
-        <span class="w3-tag w3-text" style="position: relative;width: 151px;border: none;color: #000;margin: -10px -5px;background: transparent;font-family: mazda;transition: .52s ease-in .15s;">{{trans[13].label}}</span>
+        <span class="w3-tag w3-text" style="position: relative;width: 151px;border: none;color: #000;margin: -10px -5px;background: transparent;transition: .52s ease-in .15s;">{{trans[13].label}}</span>
       </span>
     </a>
     <!--span id="openNav" class="w3-opennav w3-xxlarge w3-display-topleft w3-padding w3-text-black" onclick="w3_open()" style="position:fixed">&#9776;</span-->
-    <h1 id="mzd-title" class="mazda"> MZD-AIO-TI
+    <h1 class="aio-translate-title"> MZD-AIO-TI
       <small><i>v</i>{{appVer}}</small>
     </h1>
     <div class="w3-display-topright">
@@ -20,7 +20,7 @@
     <div id="chooseEditLanguage" class="w3-right w3-margin">
     </div>
   </div>
-  <div class="main w3-container">
+  <div class="main w3-container aio-translate">
     <h1>MZD-AIO-TI {{trans[0].label}}</h1>
     <p class="w3-panel w3-blue-grey w3-padding" ng-class="{'w3-hide': user.transMsg}">
       <span class="w3-closebtn" onclick="$(this).parent().hide();settings.set('transMsg',true);" ng-click="">&times;</span>{{trans[10].label}}

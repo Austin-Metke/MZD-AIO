@@ -1,5 +1,28 @@
  [Full Changelog](changelog.htm)
 
+### v2.9.0
+
+#### Installation
+- **No keyboard needed.** On 59.00.502 and newer a launcher on the USB drive starts
+  the installation and you confirm by touch or with the commander knob. It uses the
+  method of [TouchTune](https://github.com/Miatafy/TouchTune), which supports 74.00.324.
+  Not confirmed on 59.00.502 to 70.
+- New app: four steps from firmware to finished USB drive. It finds the drive, checks its
+  format and free space, copies and checks the files, ejects it and explains the steps in the car.
+- Works on Windows, macOS (Apple silicon and Intel) and Linux.
+
+#### v74
+- Tweaks change single lines of the files Mazda ships instead of replacing them with v70 files.
+- Tweaks that break or were not tested on the chosen firmware are blocked or marked.
+- The Android Auto app no longer installs or starts on v70 and v74 (endless restarts).
+- Tested against copies of the system files, not in a car.
+
+#### Fixes
+- Speedometer in Slovak, the log of the last build, the WiFi access point configuration,
+  drive detection and the update notice.
+- Wired SSH (USB mods) is only reachable over the Ethernet dongle, no longer over Wi-Fi.
+- Removed the 32-bit Windows build: Electron no longer supports it.
+
 # AIO + CASDK
 
 ### v2.8.4

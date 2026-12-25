@@ -11,7 +11,7 @@
   <tbody class="">
     <tr class="mainmenuoptions"  ng-class="{'w3-half': !user.uistyle.uninstmain}">
       <td class="">
-        <input id="mainmenuuninstall" class="w3-check" style="top:0" type="checkbox" ng-model="user.uistyle.uninstmain" ng-value="user.uistyle.uninstmain"/>
+        <input id="mainmenuuninstall" class="w3-check" type="checkbox" ng-model="user.uistyle.uninstmain" ng-value="user.uistyle.uninstmain"/>
       </td>
       <td>
         <label for="mainmenueuninstall"><strong style="font-size: 12px;">{{menu.uninstall.label}} </strong></label>
@@ -19,7 +19,7 @@
     </tr>
     <tr id="uistyle-ellipse" ng-hide="user.uistyle.uninstmain" class="w3-hover-pale-green w3-tooltip w3-half mainmenuoptions">
       <td>
-        <input id="uistyle{{uistyle.ellipse.id}}" style="top:0" class="w3-check" type="checkbox" ng-model="user.uistyle.ellipse" ng-value="user.uistyle.ellipse" />
+        <input id="uistyle{{uistyle.ellipse.id}}" class="w3-check" type="checkbox" ng-model="user.uistyle.ellipse" ng-value="user.uistyle.ellipse" />
       </td>
       <td>
         <label for="uistyle{{uistyle.ellipse.id}}" data-toggle="tooltip" data-placement="auto bottom" title="{{uistyle.ellipse.label}}">{{uistyle.ellipse.label}}</label>
@@ -42,7 +42,7 @@
     </tr>
     <tr id="uistyle-minicoins" ng-hide="user.uistyle.uninstmain" class="w3-hover-pale-green w3-tooltip w3-half mainmenuoptions">
       <td>
-        <input id="uistyle{{uistyle.minicoins.id}}" style="top:0" class="w3-check" type="checkbox" ng-model="user.uistyle.minicoins" ng-value="user.uistyle.minicoins" ng-checked="user.uistyle.altlayout2"/>
+        <input id="uistyle{{uistyle.minicoins.id}}" class="w3-check" type="checkbox" ng-model="user.uistyle.minicoins" ng-value="user.uistyle.minicoins" ng-checked="user.uistyle.altlayout2"/>
       </td>
       <td>
         <label for="uistyle{{uistyle.minicoins.id}}" data-toggle="tooltip" data-placement="auto bottom" title="{{uistyle.minicoins.label}}">{{uistyle.minicoins.label}}</label>
@@ -50,7 +50,7 @@
     </tr>
     <tr id="uistyle-hideglow" ng-hide="user.uistyle.uninstmain" class="w3-hover-pale-green w3-tooltip w3-half mainmenuoptions">
       <td>
-        <input id="uistyle{{uistyle.hideglow.id}}" style="top:0" class="w3-check" type="checkbox" ng-model="user.uistyle.hideglow" ng-value="user.uistyle.hideglow" ng-checked="user.uistyle.altlayout2"/>
+        <input id="uistyle{{uistyle.hideglow.id}}" class="w3-check" type="checkbox" ng-model="user.uistyle.hideglow" ng-value="user.uistyle.hideglow" ng-checked="user.uistyle.altlayout2"/>
       </td>
       <td>
         <label for="uistyle{{uistyle.hideglow.id}}" data-toggle="tooltip" data-placement="auto bottom" title="{{uistyle.hideglow.label}}">{{uistyle.hideglow.label}}</label>
@@ -58,7 +58,7 @@
     </tr>
     <tr id="uistyle-minifocus" class="w3-hover-pale-green w3-tooltip w3-col mainmenuoptions" ng-show="user.uistyle.minicoins && !user.uistyle.uninstmain">
       <td>
-        <input id="uistyle{{uistyle.minifocus.id}}" style="top:0" class="w3-check" type="checkbox" ng-model="user.uistyle.minifocus" ng-value="user.uistyle.minifocus"/>
+        <input id="uistyle{{uistyle.minifocus.id}}" class="w3-check" type="checkbox" ng-model="user.uistyle.minifocus" ng-value="user.uistyle.minifocus"/>
       </td>
       <td>
         <label for="uistyle{{uistyle.minifocus.id}}" data-toggle="tooltip" data-placement="auto bottom" title="{{uistyle.minifocus.label}}">{{uistyle.minifocus.label}}</label>
