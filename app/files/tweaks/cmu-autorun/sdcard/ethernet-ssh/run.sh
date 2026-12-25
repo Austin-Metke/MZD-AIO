@@ -64,10 +64,9 @@ fi
 
 open_firewall()
 {
-  # Insert accept rules ahead of the CMU's default DROP policy. Covers both the
-  # dongle interface and the common SSH ports in case the interface name changes.
+  # Insert the accept rule ahead of the CMU's default DROP policy. Only for the
+  # dongle: the login is public, so SSH must not be reachable over Wi-Fi.
   $IPTABLES -I INPUT -i "$ETH" -j ACCEPT 2>/dev/null
-  $IPTABLES -I INPUT -p tcp -m multiport --destination-ports 22,${SSH_PORT},36000 -j ACCEPT 2>/dev/null
 }
 
 # The CMU re-applies its own firewall a short while after boot, so open it a few

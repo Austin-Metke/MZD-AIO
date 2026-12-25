@@ -35,6 +35,7 @@ const pjson = require('./package.json')
 const _ = require('lodash')
 const fs = require('fs')
 const { removePath, extract } = require('./lib/fs-utils') // rm -rf and unzip
+const usb = require('./lib/usb')
 const drivelist = require('drivelist') // Module that gets the available USB drives
 const backgroundDir = path.resolve(path.join(`${__dirname}`, `../background-images/`))
 const defaultDir = path.join(backgroundDir, 'default/')
@@ -50,11 +51,11 @@ require('./menus/shortcuts.js')
 require('./lib/log')(pjson.productName || 'MZD-AIO-TI')
 var hasSpeedCamFiles = fs.existsSync(`${app.getPath('userData')}/speedcam-patch/`)
 var iconLoc = path.join(app.getAppPath(), '/icon.icns')
-var favicon = './app/icon.icns'
+var favicon = path.join(__dirname, 'icon.png')
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = true
 if (process.platform === 'win32') {
   iconLoc = path.join(app.getAppPath(), 'icon.ico')
-  favicon = './app/icon.ico'
+  favicon = iconLoc
 }
 let nimage = nativeImage.createFromPath(iconLoc)
 
@@ -272,9 +273,6 @@ function initialize () {
         persistantData.set('Diehard', true)
       }
     }
-    if (!persistantData.has('menuLock')) {
-      persistantData.set('menuLock', true)
-    }
     // Manage automatic updates
     try {
       if (!process.execPath.includes('electron')) { // match(/[\\\/]electron/)) {
@@ -284,7 +282,7 @@ function initialize () {
         })
         ipc.on('update-downloaded', (autoUpdater) => {
           // Elegant solution: display unobtrusive notification messages
-          mainWindow.webContents.send('update-downloaded')
+          if (mainWindow) mainWindow.webContents.send('update-downloaded')
           ipc.on('update-and-restart', () => {
             autoUpdater.quitAndInstall()
           })
@@ -294,11 +292,7 @@ function initialize () {
       console.error(e.message)
       dialog.showErrorBox('Update Error', e.message)
     }
-    try {
-      getUSBDrives()
-    } catch (e) {
-      console.error(`Could not find USB Drives ${e.message}`)
-    }
+    getUSBDrives().catch((e) => console.error(`Could not find USB Drives ${e.message}`))
   })
   app.on('will-quit', () => {})
   app.on('before-quit', () => {
@@ -405,13 +399,7 @@ async function getUSBDrives () {
   var aioBkups = []
   var aioJSON = null
   if (typeof dsklst !== 'undefined') {
-    dsklst.forEach((drive) => {
-      var sizeGB = Math.round(drive.size / 100000000) / 10
-      if (!drive.system && drive.mountpoints[0]) {
-        console.log(`Raw: ${drive.raw}\n Mountpoint: ${drive.mountpoints[0].path}\n Description: ${drive.description}\n Size: ${sizeGB}GB`)
-        disks.push({ 'desc': drive.description, 'mp': drive.mountpoints[0].path })
-      }
-    })
+    for (const drive of await usb.listDrives({ list: async () => dsklst })) disks.push({ 'desc': drive.name, 'mp': drive.path })
     if (typeof disks !== 'undefined' && disks.length) {
       disks.forEach((drive) => {
         try {
