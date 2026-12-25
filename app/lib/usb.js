@@ -170,9 +170,10 @@ async function eject (mount, platform = process.platform) {
       `(New-Object -ComObject Shell.Application).Namespace(17).ParseName('${drive}').InvokeVerb('Eject'); Start-Sleep 3`])
     return !(await fsp.stat(mount).catch(() => null))
   }
-  await run('sync', [])
-  const device = (await run('findmnt', ['-n', '-o', 'SOURCE', '--target', mount])).trim()
+  // --mountpoint: --target would find the system disk when the drive is gone
+  const device = (await run('findmnt', ['-n', '-o', 'SOURCE', '--mountpoint', mount])).trim()
   if (!device.startsWith('/dev/')) return false
+  await run('sync', ['-f', mount])
   return (await run('udisksctl', ['unmount', '--no-user-interaction', '-b', device])) !== ''
 }
 
