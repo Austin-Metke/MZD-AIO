@@ -20,7 +20,8 @@ jobs:
       matrix:
         include:
           - { name: Linux, os: ubuntu-latest, app: releases/linux-unpacked/AIO }
-          - { name: macOS, os: macos-latest, app: releases/mac-arm64/MZD-AIO-TI.app/Contents/MacOS/MZD-AIO-TI }
+          # Intel: GitHub often has no Apple silicon runner free. Both kinds of Mac are built, the Intel app is tested
+          - { name: macOS, os: macos-15-intel, app: releases/mac/MZD-AIO-TI.app/Contents/MacOS/MZD-AIO-TI }
           # drivelist is compiled on install, its node-gyp does not know newer Visual Studio versions
           - { name: Windows, os: windows-2022, app: releases/win-unpacked/MZD-AIO-TI.exe }
     name: ${{ matrix.name }}
