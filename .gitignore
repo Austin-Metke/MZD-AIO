@@ -13,7 +13,7 @@ win-unpacked
 *.tgz
 ssl
 /old_patch_tool/
-launch*
+/launch*
 /tools
 sign.sh
 /app/.pki
