@@ -1,5 +1,52 @@
 # MZD-AIO-TI 2.x.x CHANGELOG  [![Download](https://api.bintray.com/packages/trevelopment/MZD-AIO-TI/AIO/images/download.svg?version=MZD-AIO-TI)](http://dl.mazdatweaks.win)
 ##### FOR [AIO v1.x.x CHANGELOG](https://github.com/Siutsch/AIO---All-in-one-tweaks/blob/master/CHANGELOG.md) or visit [MazdaTweaks.com]
+
+### v2.9.0
+
+#### Installation
+- **No keyboard needed.** On 59.00.502 and newer a launcher on the USB drive starts
+  the installation and you confirm by touch or with the commander knob. It uses the
+  method of [TouchTune](https://github.com/Miatafy/TouchTune), which supports 74.00.324.
+  Not confirmed on 59.00.502 to 70.
+- New app: four steps from firmware to finished USB drive. It finds the drive, checks its
+  format and free space, copies and checks the files, ejects it and explains the steps in the car.
+- Works on Windows, macOS (Apple silicon and Intel) and Linux.
+
+#### v74
+- Tweaks change single lines of the files Mazda ships instead of replacing them with v70 files.
+- Tweaks that break or were not tested on the chosen firmware are blocked or marked.
+- The Android Auto app no longer installs or starts on v70 and v74 (endless restarts).
+- Pictures and colours come back exactly as the car had them. Before, uninstalling put
+  pictures from older firmware on the car.
+- Audio order keeps CarPlay and Android Auto working when USB moves.
+- The diagnostics button, WiFi and SSH no longer bring in parts of older system files.
+- Remove Button Backgrounds is no longer marked as untested.
+- Installed and uninstalled on a copy of the real 74.00.324A system, not in a car.
+
+#### Fixes
+- MZD Meter and CastScreen were installed without files they need.
+- Uninstalling the status bar colors left the notification colors behind.
+- Speedometer in Slovak, the log of the last build, the WiFi access point configuration,
+  drive detection and the update notice.
+- Wired SSH (USB mods) is only reachable over the Ethernet dongle, no longer over Wi-Fi.
+- Removed the 32-bit Windows build: Electron no longer supports it.
+
+### Fork changes
+
+#### USB Mod Installer *(new)*
+- A single USB now carries the mods you tick. New modern, card-based feature
+  selector (**USB Mod Installer** in the compile menu) with toggle switches and
+  grouped sub-options.
+- **Wireless Android Auto** runs through this one USB with its full option set
+  — Wi-Fi (wireless) transport, Disable car GPS, and Reverse compass — driven
+  from `autorun.conf`.
+- **Ethernet SSH** *(new)* — wired SSH over a USB-Ethernet dongle (static
+  `192.168.42.1`, port `24000`), alongside the existing Wi-Fi AP SSH, ADB SSH,
+  Wi-Fi AP toggle, screenshots, memory logging and dry-run modules.
+
+#### Firmware
+- v74 is recognised. The v70-only backup-migration routines never run on v74.
+
 ### v2.8.3
 
 #### AIO Tweaks App v0.9

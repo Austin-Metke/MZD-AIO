@@ -28,7 +28,12 @@ else
 	sed -i '/this._diagEntrySequence = 1;/ a\framework.sendEventToMmui("syssettings", "SelectDiagnostics"); // Sumire Racing' /jci/gui/common/js/Common.js
 	log_message "===               Modified /jci/gui/common/js/Common.js               ==="
 fi
-cp -a ${MYDIR}/config/test_mode/controls /jci/gui/apps/diag
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_testmode_install || log_message "!!! v74: TEST MODE BUTTON NOT ADDED !!!"
+else
+  cp -a ${MYDIR}/config/test_mode/controls /jci/gui/apps/diag
+fi
 log_message "===              Added Test Mode (T/M) Button To Diag App             ==="
 
 if [ $TESTBKUPS -eq 1 ]

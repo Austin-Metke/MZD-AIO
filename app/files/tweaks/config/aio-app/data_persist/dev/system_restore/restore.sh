@@ -47,7 +47,7 @@ compatibility_check()
   # 58.00.XXX ($COMPAT_GROUP=2)
   # 55.00.XXX - 56.00.XXX ($COMPAT_GROUP=1)
   _VER=$(get_cmu_ver)
-  _VER_EXT=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 3)
+  _VER_EXT=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 3 | tr -cd '0-9')
   _VER_MID=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 2)
   if [ $_VER_MID -ne "00" ] # Only development versions have numbers other than '00' in the middle
   then

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tweaks.sh - MZD-AIO-TI Version 2.8.6
+# tweaks.sh - MZD-AIO-TI Version 2.9.0-beta.1
 # Special thanks to Siutsch for collecting all the tweaks and for the original AIO
 # Big Thanks to Modfreakz, khantaena, Xep, ID7, Doog, Diginix, oz_paulb,
 # Albuyeh, VIC_BAM85, lmagder, ameridan, anderml1955 & Tristan-cx5
@@ -11,8 +11,10 @@
 hwclock --hctosys
 
 # AIO Variables
-AIO_VER=2.8.6
-AIO_DATE=2020.04.04
+AIO_VER=2.9.0-beta.1
+AIO_DATE=2026.12.14
+# Latest Mazda Connect firmware these tweaks support, not all are tested on it
+FW_TARGET=74.00.324A
 # Android Auto Headunit App Version
 AA_VER=1.13
 # Video Player Version

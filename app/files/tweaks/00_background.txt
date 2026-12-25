@@ -11,7 +11,12 @@ then
 fi
 if [ -s ${MYDIR}/config/background.png ]
 then
-  cp -a "${MYDIR}/config/background.png" /jci/gui/common/images
+  if [ $COMPAT_GROUP -eq 8 ]
+  then
+    v74_swap_file background "${MYDIR}/config/background.png" jci/gui/common/images/background.png
+  else
+    cp -a "${MYDIR}/config/background.png" /jci/gui/common/images
+  fi
   log_message "===                   Background Image Changed                        ==="
 else
   show_message "ERROR MISSING BACKGROUND IMAGE FILE!!!"

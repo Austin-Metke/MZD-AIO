@@ -12,10 +12,8 @@
 |** ************************************************************************ **|
 \* ************************************************************************** */
 /* jshint esversion:8, -W033, -W117, -W097 */
-// First line of AIO log
-var AIO_LOG = `# __MZD-AIO-TI__ ${app.getVersion()}| MZD All In One Tweaks Installer\n#### AIO COMPILATION LOG - ${Date()}\r\n___\n- *START!*\n`
-var AIO_LOG_HTML = `<button class="w3-btn w3-hover-teal w3-display-bottomright w3-margin" onclick="saveAIOLogHTML()">Save Log (HTML)</button><div id="aio-comp-log" class="aio-comp-log"><h1><b>MZD-AIO-TI ${app.getVersion()}</b> | MZD All In One Tweaks Installer</h1><br><h4> AIO COMPILATION LOG - ${Date()}</h4><hr><div><ul><li><b><i>START!</i></b></li>`
-var userView = document.getElementById(`userLogView`)
+var AIO_LOG = '' // Log of the build, as markdown
+var AIO_LOG_HTML = ''
 var fileCount = 0 // Number of files in the Queue
 var opsComplete = false // Flag to signal writing of tweaks.sh file is completed
 var filesComplete = true // Flag to signal the files have all been copied
@@ -34,21 +32,27 @@ var keeplog = true
 function buildTweakFile (user, apps) {
   userOps = user
   keeplog = !user.autorun.serial
+  AIO_LOG = `# __MZD-AIO-TI__ ${app.getVersion()}| MZD All In One Tweaks Installer\n#### AIO COMPILATION LOG - ${Date()}\r\n___\n- *START!*\n`
+  AIO_LOG_HTML = `<button class="w3-btn w3-hover-teal w3-display-bottomright w3-margin" onclick="saveAIOLogHTML()">Save Log (HTML)</button><div id="aio-comp-log" class="aio-comp-log"><h1><b>MZD-AIO-TI ${app.getVersion()}</b> | MZD All In One Tweaks Installer</h1><br><h4> AIO COMPILATION LOG - ${Date()}</h4><hr><div><ul><li><b><i>START!</i></b></li>`
   /* Set _copy_to_usb folder location */
   tmpdir = path.normalize(path.join(persistantData.get('copyFolderLocation', app.getPath('desktop')), '_copy_to_usb'))
   /* Start building tweaks.sh */
   tweaks2write = [`${builddir}00_intro.txt`]
   /* * Add Variables * */
   tweakVariables(user)
+  tweaks2write.push(`${builddir}00_v74.txt`)
   tweaks2write.push(`${builddir}00_start.txt`)
   /* Start Writing Log Files */
   AIO_LOG += `- Tweak Files Location: ${tmpdir}\r\n`
   AIO_LOG_HTML += `<li><b>Tweak Files Location: ${tmpdir}</b></li>`
-  /* Building Dialog */
-  bootbox.dialog({
-    message: `<div style='text-align:center;'>${langObj.popupMsgs[0].msg}<br><div id='userLogView' style='text-align:center;' ></div><br><img class='loader' src='./files/img/load-1.gif' alt='...' /></div><div id='copy-loc'>${langObj.popupMsgs[1].msg}: ${tmpdir.replace(/\\/g, '/')}<span class="w3-close icon-x w3-right" onclick="$(this).parent().hide()"></span></div>`,
-    closeButton: false
-  })
+  // The page is not reloaded between builds
+  opsComplete = false
+  filesComplete = true
+  errFlag = false
+  copySwapfile = false
+  swapdest = ''
+  fileCount = 0
+  buildPanel.start(tmpdir)
   saveInstallerOps(user)
   if (fs.existsSync(`${tmpdir}`)) {
     aioLog('Delete old _copy_to_usb folder...')
@@ -72,77 +76,90 @@ function buildTweakFile (user, apps) {
 
 function buildTweaksConfig (user, apps) {
   setTimeout(() => {
-    /* Autorun Script Installer */
-    if (user.autorun.installer && !user.restore.full) {
-      buildAutorunInstaller(user)
-      return
-    }
     try {
-      fs.mkdirSync(`${tmpdir}/config/`, { recursive: true })
+      addFiles(user, apps)
     } catch (e) {
-      var m = `${e} - Error occured while creating '_copy_to_usb' folder. Try closing all other running programs and folders before compiling.`
-      aioLog(e.message, m)
-      return
-    }
-    if (user.runsh) {
-      tweaksFileName = 'run'
-    }
-    /* Full System Restore Script */
-    if (user.restore.full) {
-      fullSystemRestore(user)
-      return
-    }
-    /* CASDK Installer */
-    if (user.casdk.inst || user.casdk.uninst) {
-      if (apps) {
-        buildCASDK(user, apps)
-        removePath(`${tmpdir}/config/`)
-        removePath(`${tmpdir}/config_org/`)
-        return
-      }
-    }
-    // first back up JCI folder if chosen
-    if (user.mainOps.includes(1)) {
-      addTweak('00_backup.txt')
-    }
-    if (user.mainOps.includes(0) || user.options.includes(21)) {
-      addTweak('00_wifi.txt')
-    }
-    if (user.mainOps.includes(4) || user.options.includes(21)) {
-      addTweak('00_sshbringback.txt')
-    }
-    if (user.options.includes(16)) {
-      fs.mkdirSync(`${tmpdir}/config/blank-album-art-frame/jci/gui/common/images/`, { recursive: true })
-      var inStr = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
-      inStr.on('error', function (err) {
-        aioLog('ERROR: NO BLANK ALBUM ART CHOSEN')
-        ipc.send('default-blnk-art')
-        setTimeout(() => {
-          var inStr2 = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
-          inStr2.on('error', function (err) {
-            console.error(err.toString())
-            aioLog(err, 'Error: Missing Blank Album Art')
-          })
-          inStr2.on('open', function () {
-            addBlankAlbumArt(user, this)
-          })
-          inStr2.on('close', function () {
-            aioLog('Missing Blank Album Art... Using Default')
-            checkForColorScheme(user)
-          })
-        }, 3000)
-      })
-      inStr.on('open', function () {
-        addBlankAlbumArt(user, this)
-      })
-      inStr.on('close', function () {
-        aioLog('Blank Album Art Copy Successful!')
-        checkForColorScheme(user)
-      })
-    } else {
-      checkForColorScheme(user)
+      aioLog('The build stopped', e)
     }
   }, 1000)
+}
+
+function addFiles (user, apps) {
+  /* Unified USB Mod Installer (cmu-autorun sdcard master-run method) */
+  if (user.autorun.usbmods && !user.restore.full) {
+    buildUsbModInstaller(user)
+    return
+  }
+  /* Autorun Script Installer */
+  if (user.autorun.installer && !user.restore.full) {
+    buildAutorunInstaller(user)
+    return
+  }
+  try {
+    fs.mkdirSync(`${tmpdir}/config/`, { recursive: true })
+  } catch (e) {
+    var m = `${e} - Error occured while creating '_copy_to_usb' folder. Try closing all other running programs and folders before compiling.`
+    aioLog(e.message, m)
+    return
+  }
+  tweaksFileName = user.runsh ? 'run' : 'tweaks'
+  /* Full System Restore Script */
+  if (user.restore.full) {
+    fullSystemRestore(user)
+    return
+  }
+  /* CASDK Installer */
+  if (user.casdk.inst || user.casdk.uninst) {
+    if (apps) {
+      buildCASDK(user, apps)
+      removePath(`${tmpdir}/config/`)
+      removePath(`${tmpdir}/config_org/`)
+      return
+    }
+  }
+  // first back up JCI folder if chosen
+  if (user.mainOps.includes(1)) {
+    addTweak('00_backup.txt')
+  }
+  if (user.mainOps.includes(0) || user.options.includes(21)) {
+    addUntestedOnV74('ENABLE WIFI', () => addTweak('00_wifi.txt'))
+  }
+  if (user.mainOps.includes(4) || user.options.includes(21)) {
+    addUntestedOnV74('SSH_BRINGBACK', () => addTweak('00_sshbringback.txt'))
+  }
+  if (user.options.includes(16)) {
+    fs.mkdirSync(`${tmpdir}/config/blank-album-art-frame/jci/gui/common/images/`, { recursive: true })
+    var inStr = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
+    inStr.on('error', function (err) {
+      aioLog('ERROR: NO BLANK ALBUM ART CHOSEN')
+      ipc.send('default-blnk-art')
+      setTimeout(() => {
+        var inStr2 = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
+        inStr2.on('error', function (err) {
+          console.error(err.toString())
+          aioLog(err, 'Error: Missing Blank Album Art')
+        })
+        inStr2.on('open', function () {
+          addBlankAlbumArt(user, this)
+        })
+        inStr2.on('close', function () {
+          if (this.errored) return // 'close' also follows 'error', which already stopped the build
+          aioLog('Missing Blank Album Art... Using Default')
+          checkForColorScheme(user)
+        })
+      }, 3000)
+    })
+    inStr.on('open', function () {
+      addBlankAlbumArt(user, this)
+    })
+    inStr.on('close', function () {
+      if (this.errored) return // 'close' also follows 'error', where the fallback above continues the build
+      aioLog('Blank Album Art Copy Successful!')
+      checkForColorScheme(user)
+    })
+  } else {
+    checkForColorScheme(user)
+  }
 }
 
 function addBlankAlbumArt (user, inStr) {
@@ -271,6 +288,7 @@ function buildTweak (user) {
   }
   if (user.options.includes(107)) {
     addTweak('07_shorterdelay-u.txt')
+    addTweak('07_listbeep-u.txt')
   }
   if (user.options.includes(108)) {
     addTweak('08_sysbeep-u.txt')
@@ -401,7 +419,7 @@ function buildTweak (user) {
         addTweak('19_speedo-polish.txt', true)
         break
       case 4:
-        addTweak('19_speedo-slovic.txt', true)
+        addTweak('19_speedo-slovak.txt', true)
         break
       case 5:
         addTweak('19_speedo-turkish.txt', true)
@@ -444,9 +462,6 @@ function buildTweak (user) {
     if (user.speedoOps.sml.id === 22) {
       addTweak('19_speedo-small_speedo_off.txt', true)
     } else {
-      if (user.speedoOps.sbmain !== undefined) {
-        addTweak('19_set_sb_values.txt', true)
-      }
       if (user.speedoOps.sbfuel !== 'disable') {
         addTweak('19_sbfuelbar.txt', true)
       }
@@ -469,7 +484,7 @@ function buildTweak (user) {
     addTweakDir('media-order-patching', true)
   }
   if (user.options.includes(24)) {
-    addTweak('24_castscreen-i.txt')
+    addUntestedOnV74('CASTSCREEN-RECEIVER', () => addTweak('24_castscreen-i.txt'))
     addTweakDir('castscreen-receiver', true)
   }
   if (user.options.includes(11)) {
@@ -500,17 +515,19 @@ function buildTweak (user) {
     addTweakDir('videoplayer', true)
   }
   if (user.options.includes(27)) {
-    addTweak('27_aioapp-i.txt')
-    if (user.screenOffBoot) {
-      addTweak('27_aioapp-screenoff.txt')
-    }
+    addUntestedOnV74('AIO TWEAKS APP', () => {
+      addTweak('27_aioapp-i.txt')
+      if (user.screenOffBoot) {
+        addTweak('27_aioapp-screenoff.txt')
+      }
+    })
     addTweakDir('aio-app', true)
   }
   if (user.options.includes(27) || user.options.includes(17)) {
     addTweak('00_storage-i.txt', true)
   }
   if (user.mzdmeter.inst) {
-    addTweak('28_mzdmeter-i.txt')
+    addUntestedOnV74('MZD METER', () => addTweak('28_mzdmeter-i.txt'))
     addTweakDir('mzdmeter', true)
   }
   if (user.options.includes(22)) {
@@ -523,20 +540,22 @@ function buildTweak (user) {
     } else {
       addTweakDir('androidauto', true)
     }
-    addTweak('25_androidauto-i.txt')
-    if (user.aaCarGPS) {
-      addTweak('25_androidautocargps.txt')
-    } else if (user.aaBetaVer) {
-      addTweak('25_androidautorevgps.txt')
-    }
-    if (user.aaWifi) {
-      if (user.aaHUD) {
-        addTweakDir('androidautowifi', true, replaceInFile, `${tmpdir}/config/androidautowifi/headunit-wrapper`, `DEBUG=0`, `DEBUG=1`)
-      } else {
-        addTweakDir('androidautowifi', true)
+    addWithCheck('works_up_to 5 "ANDROID AUTO HEADUNIT APP"', () => {
+      addTweak('25_androidauto-i.txt')
+      if (user.aaCarGPS) {
+        addTweak('25_androidautocargps.txt')
+      } else if (user.aaBetaVer) {
+        addTweak('25_androidautorevgps.txt')
       }
-      addTweak('25_androidautowifi-i.txt')
-    }
+      if (user.aaWifi) {
+        if (user.aaHUD) {
+          addTweakDir('androidautowifi', true, replaceInFile, `${tmpdir}/config/androidautowifi/headunit-wrapper`, `DEBUG=0`, `DEBUG=1`)
+        } else {
+          addTweakDir('androidautowifi', true)
+        }
+        addTweak('25_androidautowifi-i.txt')
+      }
+    })
   }
   if (user.mainOps.includes(4) || user.options.includes(21)) {
     addTweakDir('ssh_bringback', true)
@@ -634,9 +653,9 @@ function buildTweak (user) {
     addTweak('00_multicontroller-i.txt')
     addTweakDir('multicontroller', true)
   } */
-  if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.options.includes(28) || user.options.includes(119) || user.options.includes(117) || user.options.includes(125) || user.options.includes(127) || user.options.includes(128)) {
+  if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.mzdmeter.inst || user.options.includes(119) || user.options.includes(117) || user.options.includes(125) || user.options.includes(127) || user.options.includes(128)) {
     addTweakDir('bin', true)
-    if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.options.includes(28)) {
+    if (user.options.includes(19) || user.options.includes(17) || user.options.includes(25) || user.options.includes(27) || user.mzdmeter.inst) {
       addTweakDir('jci', true)
       if (!user.options.includes(2) && !user.options.includes(9)) {
         addTweak('00_59patch.txt')
@@ -673,6 +692,19 @@ function buildTweak (user) {
     writeTweaksFile()
   }, 2000)
 }
+// Wraps the tweaks added by addTweaks so tweaks.sh skips them on v74+, where they have not been tested
+function addUntestedOnV74 (name, addTweaks) {
+  addWithCheck(`install_allowed "${name}"`, addTweaks)
+}
+// Wraps the tweaks added by addTweaks so they only run when a check function in 00_start.txt allows it
+function addWithCheck (check, addTweaks) {
+  const guard = `${varDir}/check-${check.replace(/\W+/g, '-').toLowerCase()}.txt`
+  fs.writeFileSync(guard, `if ${check}\nthen\n`)
+  tweaks2write.push(guard)
+  addTweaks()
+  fs.writeFileSync(`${varDir}/check-end.txt`, 'fi\n')
+  tweaks2write.push(`${varDir}/check-end.txt`)
+}
 // function to add each tweak to the array
 function addTweak (twk) {
   tweaks2write.push(`${builddir}${twk}`)
@@ -685,6 +717,12 @@ function addTweak (twk) {
 }
 
 function writeTweaksFile () {
+  // appendFiles skips missing files, a tweak would silently be left out
+  const missing = tweaks2write.filter((file) => file.startsWith(builddir) && !fs.existsSync(file))
+  if (missing.length) {
+    aioLog('Tweak files are missing, reinstall the app', missing.join(', '))
+    return
+  }
   // write stream writes tweaks.txt
   var tweaks = fs.createWriteStream(`${tmpdir}/tweaks.txt`)
   // file appender function is given the array and piped to the write stream
@@ -757,6 +795,7 @@ function writeSpeedoConfigFile (user) {
     // console.log("speedometer-config.js written successfully!")
   })
   fs.writeFileSync(`${tmpdir}/config/speedometer/speedometer-controls.js`, `var spdBtn = ${JSON.stringify(user.multictrl, null, '\t')}`)
+  var barColorFile = barColorHeader
   for (var bt in user.barThemeColors) {
     var num = user.barThemeColors[bt].num
     barColorFile += `/* Theme #${num} */\n`
@@ -774,6 +813,7 @@ function tweakVariables (user) {
   var bak = `KEEPBKUPS=` + (user.backups.org ? `1\n` : `0\n`)
   bak += `TESTBKUPS=` + (user.backups.test ? `1\n` : `0\n`)
   bak += `SKIPCONFIRM=` + (user.backups.skipconfirm ? `1\n` : `0\n`)
+  bak += `ALLOW_UNTESTED=` + (user.allowUntested ? `1\n` : `0\n`)
   bak += `APPS2RESOURCES=` + (user.backups.apps2resources ? `1\n` : `0\n`)
   bak += (user.mainOps.includes(1) ? `ZIPBACKUP=` + (user.zipbackup ? `1\n` : `0\n`) : '')
   bak += (user.mainOps.includes(4) || user.options.includes(21) ? `FORCESSH=` + (user.forcessh ? `1\n` : `0\n`) : '')
@@ -952,13 +992,8 @@ function convert2LF () {
     fs.renameSync(`${tmpdir}/tweaks.txt`, `${tmpdir}/${tweaksFileName}.sh`)
     aioLog(`Writing ${tweaksFileName}.sh`)
     if (`${tweaksFileName}` === 'run') {
-      try {
-        fs.unlinkSync(`${tmpdir}/jci-autoupdate`)
-        fs.unlinkSync(`${tmpdir}/cmu_dataretrieval.up`)
-        fs.unlinkSync(`${tmpdir}/dataRetrieval_config.txt`)
-      } catch (e) {
-        aioLog(`${e}`)
-      }
+      // Started by the autorun script in the car
+      for (const file of ['jci-autoupdate', 'cmu_dataretrieval.up', 'dataRetrieval_config.txt']) fs.rmSync(`${tmpdir}/${file}`, { force: true })
     }
     opsComplete = true
     setTimeout(() => {
@@ -1018,12 +1053,11 @@ function addRootFiles (dataDump) {
   try {
     copydir(`${approot}/files/tweaks/root`, `${tmpdir}`, (err) => {
       if (err) {
-        errFlag = true
         aioLog('ERROR COPYING ROOT FILES', err)
       } else {
         if (dataDump) {
           copydir(`${tmpdir}/data`, `${tmpdir}`, (err) => {
-            if (err) { errFlag = true } else {
+            if (err) { aioLog('ERROR COPYING ROOT FILES', err) } else {
               removePath(`${tmpdir}/data`)
               aioLog('Root files copied successfully!')
             }
@@ -1043,301 +1077,79 @@ function aioLog (logMsg, err) {
   if (keeplog) {
     AIO_LOG += `- ${logMsg}\n`
   }
-  if (userView = document.getElementById(`userLogView`)) {
-    userView.innerHTML = logMsg
-  }
+  buildPanel.log(logMsg)
   if (err) {
-    AIO_LOG_HTML += `<li style='font-weight:600;color:red'>${err}</li><li style='font-weight:600;color:red'>${logMsg}</li>\n`
-    $('#sidePanel').append(`<div id="AIO-ERR"><h4>${logMsg}</h4><small><strong>${err}</strong></small></div>`)
+    AIO_LOG_HTML += `<li style='font-weight:600;color:red'>${escapeHTML(err)}</li><li style='font-weight:600;color:red'>${escapeHTML(logMsg)}</li>\n`
     errFlag = true
+    buildPanel.error(logMsg, err)
     printAIOlog()
-    // dialog.showErrorBox(err)
   } else if (keeplog) {
-    AIO_LOG_HTML += `<li style='color:#004c00'> ${logMsg}</li>\n`
+    AIO_LOG_HTML += `<li style='color:#004c00'> ${escapeHTML(logMsg)}</li>\n`
   }
 }
+
+function escapeHTML (text) {
+  return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+}
+
+/**
+ * How this build gets started in the car:
+ * 'launcher' - firmware 59.00.502 and newer, the .up file name starts it
+ * 'package'  - older firmware runs tweaks.sh through cmu_dataretrieval.up
+ * 'autorun'  - run.sh, needs the autorun script in the car
+ * 'serial'   - files to copy over a serial connection
+ */
+function startMethod (user) {
+  if (user.autorun.serial) return 'serial'
+  if (user.runsh && !user.autorun.installer && !user.autorun.usbmods && !user.casdk.inst && !user.casdk.uninst) return 'autorun'
+  const { locked } = firmwares.byId(user.firmware) || { locked: true }
+  if (locked) return 'launcher'
+  return user.autorun.usbmods ? 'autorun' : 'package'
+}
+
 // Prints out the log
 function printAIOlog () {
-  if (filesComplete && opsComplete || errFlag) {
+  if (errFlag) {
+    saveLogs(() => buildPanel.failed())
+  } else if (filesComplete && opsComplete) {
     filesComplete = false
     opsComplete = false
-    if (keeplog) {
-      fs.writeFile(`${tmpdir}/${logFileName}.md`, AIO_LOG, { flag: 'w' }, (err) => {
-        if (err) { console.log('AIO Could Not Be Saved') } else { console.log('AIO log saved!') }
-        fs.writeFile(path.resolve(path.join(`${approot}`, `../../${logFileName}.htm`)), AIO_LOG_HTML, { flag: 'w' }, (err) => {
-          if (err) { console.log('HTML Log Cannot Be Saved') } else { console.log('AIO log saved! (HTML version)') }
-          bootbox.hideAll()
-          if (!errFlag) {
-            usbDrives()
-          } else {
-            finishedMessage()
-          }
-        })
-      })
-    } else {
-      usbDrives()
-    }
+    finishBuild().then(() => saveLogs(() => buildPanel.built(tmpdir, startMethod(userOps))), (err) => aioLog('Could not finish the build', err))
   }
+}
+
+async function finishBuild () {
+  if (startMethod(userOps) === 'launcher') {
+    await launcher.addLauncher(tmpdir, `${builddir}/aio-start.sh`)
+    aioLog('Added the launcher, the car starts the installer itself')
+  }
+  if (copySwapfile) {
+    aioLog('Unzipping the 1 GB swap file, this takes a while...')
+    await new Promise((resolve, reject) => {
+      const dest = path.join(tmpdir, swapdest)
+      fs.mkdirSync(dest, { recursive: true })
+      extract(`${builddir}/config/swapfile/swapfile.zip`, { dir: dest }, (err) => err ? reject(err) : resolve())
+    })
+    copySwapfile = false
+  }
+}
+
+function saveLogs (done) {
+  if (!keeplog) return done()
+  fs.writeFile(`${tmpdir}/${logFileName}.md`, AIO_LOG, (err) => {
+    if (err) { console.warn(`AIO log could not be saved: ${err}`) }
+    fs.writeFile(logFile, AIO_LOG_HTML, (err) => {
+      if (err) { console.warn(`HTML log could not be saved: ${err}`) }
+      done()
+    })
+  })
 }
 
 function appendAIOlog (logMsg) {
-  if (keeplog) {
-    fs.writeFile(path.resolve(path.join(`${approot}`, `../../${logFileName}.htm`)), logMsg, { flag: 'a' }, (err) => {
-      if (err) {
-        console.warn(err)
-      }
-      fs.writeFile(path.resolve(path.join(`${tmpdir}`, `${logFileName}.md`)), `- ${String(logMsg).replace(/<[^>]+>/gm, '')}`, { flag: 'a' }, (err) => {
-        if (err) {
-          // do nothing
-          // console.warn(`Log File has been moved: ${err}`)
-        }
-      })
-    })
-  }
-}
-// Returns the available usb drives
-async function usbDrives () {
-  var dsklst = await drivelist.list()
-  var disks = []
-  var usbDriveLst = []
-  try {
-    dsklst.forEach((drive) => {
-      if (!drive.isSystem && drive.mountpoints && drive.mountpoints[0] && drive.mountpoints[0].path) {
-        disks.push({ 'desc': drive.description.replace(' USB Device', ''), 'mp': `${drive.mountpoints[0].path}` })
-        usbDriveLst.push({ 'text': `<span class='icon-usb'></span> ${drive.mountpoints[0].path.replace(/\\/g, '/')} ${drive.description.replace(' USB Device', '')}`, 'value': drive.mountpoints[0].path })
-      }
-    })
-    introJs().hideHints()
-    var usb = disks
-    var lst = ''
-    if (usb.length < 1) {
-      appendAIOlog(`<li style='color:#520086'>No USB Drives Found</li>`)
-      unzipSwapfile(null)
-    } else if (usb.length > 1) {
-      lst += `<h2><b>${usb.length} ${langObj.popupMsgs[6].msg}:</b></h2>`
-      var usbuttons = ''
-      for (var j = 0; j < usb.length; j++) {
-        var mpLoc = (process.platform === 'win32') ? `${usb[j].mp.replace(/\\/g, '')}` : `${usb[j].mp}`
-        lst += `<h4><strong>${mpLoc}</strong> ${usb[j].desc} `
-        lst += `<button class="w3-round w3-btn w3-ripple w3-hover-indigo w3-border w3-hover-border-pink w3-large" title='${langObj.popupMsgs[5].msg} ${mpLoc.replace(':', '')}' onclick="shell.openPath('${mpLoc}')"></span><span class="icon-usb2"></span> ${langObj.popupMsgs[5].msg} ${mpLoc.replace(':', '')}</button></h4>`
-        appendAIOlog(`<li style='color:#005182'>Found USB Drive #${j + 1} - ${mpLoc} ${usb[j].desc}</li>`)
-      }
-      lst += `<h5><b>${langObj.popupMsgs[8].msg}:</b></h5>${langObj.popupMsgs[2].msg}`
-      lst += usbuttons
-      lst += `<label class="delCopyMultiLabel w3-display-bottomleft"><input type="checkbox" class="w3-check" id="rmCpDirCheck">${langObj.popupMsgs[21].msg}</label>`
-      bootbox.prompt({
-        title: lst,
-        inputType: 'select',
-        inputOptions: usbDriveLst,
-        className: 'copytoUSBMulti',
-        buttons: {
-          confirm: {
-            label: `<span class='icon-usb'></span> ${langObj.popupMsgs[3].msg}`
-          },
-          cancel: {
-            label: `<span class='icon-x'></span> ${langObj.popupMsgs[4].msg}`
-          }
-        },
-        callback: function (result) {
-          if (!result) {
-            unzipSwapfile(null)
-          } else {
-            settings.set('delCopyFolder', $('#rmCpDirCheck').prop('checked'))
-            copyToUSB(result)
-          }
-        }
-      })
-      $('#rmCpDirCheck').prop('checked', settings.get('delCopyFolder', false))
-    } else if (usb.length === 1) {
-      lst = `<h2><b>${langObj.popupMsgs[6].msg}: </b></h2>`
-      for (var k = 0; k < usb.length; k++) {
-        lst += `<h4><b>${usb[k].mp.replace(/\\/g, '/')} ${usb[k].desc}</b></h4>`
-        appendAIOlog(`<li style='color:#005182'>USB Drive - ${usb[k].mp.replace(/\\/g, '/')} ${usb[k].desc}</li>`)
-      }
-      var mpLocation = (process.platform === 'win32') ? `${usb[0].mp.replace(/\\/g, '/')}` : `${usb[0].mp}`
-      lst += `<b>${langObj.popupMsgs[7].msg} ${mpLocation.replace(/[\/:]/g, '')}?</b><br>${langObj.popupMsgs[2].msg}`
-      lst += `<button class="w3-large w3-blue-grey w3-btn w3-ripple w3-hover-teal w3-border w3-border-orange w3-large w3-display-bottomleft" style="margin-bottom: -55px;margin-left: 10px;" title='${langObj.popupMsgs[5].msg}' onclick="shell.openPath('${mpLocation}')"></span><span class="icon-usb3"></span> ${langObj.popupMsgs[5].msg}</button>`
-      lst += `<label class="delCopyLabel w3-display-bottomright"><input type="checkbox" id="rmCpDirCheck" class="w3-check">${langObj.popupMsgs[21].msg}</label>`
-      bootbox.confirm({
-        title: `Copy files to USB drive?`,
-        message: lst,
-        className: 'copytoUSB1',
-        buttons: {
-          confirm: {
-            label: `<span class='icon-usb'></span> ${langObj.popupMsgs[3].msg}`
-          },
-          cancel: {
-            label: `<span class='icon-x'></span> ${langObj.popupMsgs[4].msg}`
-          }
-        },
-        callback: function (result) {
-          if (!result) {
-            unzipSwapfile(null)
-          } else {
-            settings.set('delCopyFolder', $('#rmCpDirCheck').prop('checked'))
-            copyToUSB(mpLocation)
-          }
-        }
-      })
-      $('#rmCpDirCheck').prop('checked', settings.get('delCopyFolder', false))
-      return usb
-    }
-  } catch (e) {
-    bootbox.alert({
-      title: '<center>Error Locating Available USB Drives</center>',
-      message: `<div>${e.toString()}</div><div class="w3-center w3-large"><h2>Build has completed successfully</h2>Although USB drives cannot be found because of an error.<br>${langObj.popupMsgs[9].msg} <pre>${tmpdir.replace(/\\/g, '/')}</pre> ${langObj.popupMsgs[10].msg}. <br><button href='' class='w3-large w3-center w3-black w3-btn w3-ripple nousbbutton' title='Copy These Files To A Blank USB Drive' onclick='openCopyFolder()'>${langObj.menu.copytousb.toolTip}</button></div> `,
-      callback: () => {
-        bootbox.hideAll()
-        unzipSwapfile(null)
-      }
-    })
-    appendAIOlog(e)
-  }
-}
-
-function noUsbDrive () {
-  bootbox.hideAll()
-  bootbox.alert({
-    title: `<h2>Compilation Finished!</h2>`,
-    className: `compFinishBox`,
-    message: `${langObj.popupMsgs[9].msg} <pre>${tmpdir.replace(/\\/g, '/')}</pre> ${langObj.popupMsgs[10].msg}. <br><button href='' class='w3-large w3-center w3-black w3-btn w3-ripple nousbbutton' title='Copy These Files To A Blank USB Drive' onclick='openCopyFolder()'>${langObj.menu.copytousb.toolTip}</button>`,
-    callback: () => { finishedMessage() }
-  })
-  appendAIOlog(`<li style='color:#4a0dab'>To Install Tweak Files: Copy Entire Contents of "_copy_to_usb" Onto USB Drive.</li><li style='color:#1a0dab'>Location:<a href='' onclick='openCopyFolder()'><u> ${tmpdir.replace(/\\/g, '/')}</u></a></li>`)
-}
-
-function copyToUSB (mp) {
-  var copyingUSB = bootbox.dialog({
-    message: `<div class='w3-center'><h3>${langObj.popupMsgs[11].msg} ${mp.replace(/\\/g, '/')}...  ${langObj.popupMsgs[12].msg}...</h3><br><div id='userLogView' style='text-align:center;' ></div><br><img class='loader' src='./files/img/load-0.gif' alt='...' /></div>`,
-    className: 'copyingtoUSB',
-    closeButton: false
-  })
-  if (userOps.autorun.installer && userOps.autorun.serial) {
-    mp = `${mp}/XX`
-    fs.mkdirSync(mp, { recursive: true })
-  }
-  try {
-    copydir(tmpdir, mp, (err) => {
-      if (err) {
-        dialog.showErrorBox('Error: Unable to copy files to USB drive', `${err.toString()}`)
-        appendAIOlog(`<li style='color:#ff0000'>${err} Unable To Copy Files To USB Drive ${mp.replace(/\\/g, '/')}</li>`)
-        errFlag = true
-        finishedMessage()
-      } else {
-        appendAIOlog(`<li style='color:#002200;font-weight:800;'>Files Copied to USB Drive ${mp.replace(/\\/g, '/')}.</li>`)
-      }
-      copyingUSB.hide()
-      unzipSwapfile(mp)
-    })
-  } catch (err) {
-    bootbox.hideAll()
-    dialog.showErrorBox(`Error Copying to USB`, `${err.toString()}`)
-    appendAIOlog(`<li style='color:#ff0000'>${err} Unable To Copy Files To USB Drive ${mp.replace(/\\/g, '/')}</li>`)
-  }
-}
-
-function unzipSwapfile (dest) {
-  var nocopy = false
-  if (!dest) {
-    nocopy = true
-    dest = `${tmpdir}`
-  }
-  swapdest = `${dest}${swapdest}`.replace(/(\\|\/\/)/g, '/')
-  if (copySwapfile) {
-    copySwapfile = false
-    appendAIOlog(`<li style='color:#005182'>${langObj.popupMsgs[13].msg}: ${swapdest}</li>`)
-    var swapMsg = bootbox.dialog({
-      message: `<div class='w3-center'><h3>${langObj.popupMsgs[13].msg}: ${swapdest}...  ${langObj.popupMsgs[12].msg}... </h3><br><div id='swapLogView' style='text-align:center;' ></div><br><img class='loader' src='./files/img/load-0.gif' alt='...' /></div>`,
-      closeButton: false
-    })
-    setTimeout(() => {
-      if (document.getElementById('swapLogView')) {
-        document.getElementById('swapLogView').innerHTML += `\n\n${langObj.popupMsgs[14].msg}`
-      }
-      setTimeout(() => {
-        if (document.getElementById('swapLogView')) {
-          document.getElementById('swapLogView').innerHTML += `\n\n${langObj.popupMsgs[15].msg}`
-        }
-        setTimeout(() => {
-          if (document.getElementById('swapLogView')) {
-            document.getElementById('swapLogView').innerHTML = `${langObj.popupMsgs[16].msg}:<br>${langObj.tweakOps[19].toolTip}`
-          }
-        }, 10000)
-      }, 10000)
-    }, 10000)
-    try {
-      fs.mkdirSync(`${swapdest}`, { recursive: true })
-    } catch (e) {
-      appendAIOlog(`<li style='color:#ff0000'>${e} Swapfile Already Exists, Overwriting...</li>`)
-    }
-    extract(`${approot}/files/tweaks/config/swapfile/swapfile.zip`, { dir: `${swapdest}` }, (err) => {
-      if (err) {
-        fs.unlinkSync(`${swapdest}/swapfile`)
-        appendAIOlog(`<li style='color:#ff0000'>Swapfile Error: ${err}</li>`)
-        console.error(err.toString(), err)
-        dialog.showErrorBox('Swapfile Error', `CANNOT UNZIP SWAPFILE - ${err.toString()}`)
-      } else {
-        appendAIOlog(`<li style='color:#005182'>Swapfile Unzipped.</li>`)
-      }
-      swapMsg.modal('hide')
-      if (nocopy) {
-        noUsbDrive()
-      } else {
-        finishedMessage(dest)
-      }
-    })
-  } else {
-    if (nocopy) {
-      noUsbDrive()
-    } else {
-      finishedMessage(dest)
-    }
-  }
-}
-var strtOver = `<button id="startOver" class="w3-round-large w3-btn w3-ripple w3-large w3-hover-white w3-border w3-border-white w3-hover-border-black" onclick="location.reload()" autofocus><span class="icon-space-shuttle"></span>     ${langObj.popupMsgs[17].msg}</button>`
-var viewLog = `<button class="w3-round-large w3-indigo w3-btn w3-ripple w3-hover-cyan w3-large w3-border w3-border-black view-log" title='Compile Log' onclick="$('#opn-mzd-log').click()"><span class='icon-star-full'></span>   ${langObj.popupMsgs[18].msg}</button>`
-var closeApp = `<button class="w3-round-large w3-red w3-btn w3-ripple w3-hover-lime w3-large w3-border w3-border-purple" title="Close The App" onclick="window.close()"><span class="icon-exit"></span>    ${langObj.popupMsgs[19].msg}</button>`
-var cp2usb = `<button class="w3-round-large w3-teal w3-btn w3-ripple w3-hover-pink w3-large w3-border w3-border-indigo" style="letter-spacing:1px" title="Copy These Files To A Blank USB Drive" onclick="openCopyFolder()"><span class="icon-copy2"></span> ${langObj.menu.copytousb.toolTip}</button>`
-var saveBtn = `<button class="w3-round-large w3-purple w3-btn w3-ripple w3-hover-deep-orange w3-large w3-border w3-border-green" style="letter-spacing:.81px" title="Save Options" onclick="$('#save-btn').click()"><span class="icon-floppy-disk"></span> ${langObj.menu.save.toolTip}</button>`
-var openUSB = ''
-
-function finishedMessage (mp) {
-  // Finished message
-  if (mp) {
-    if (settings.get('delCopyFolder', false)) {
-      cleanCopyDir()
-      cp2usb = ''
-    }
-    openUSB = `<h3><button class="w3-round-large w3-amber w3-btn w3-ripple w3-hover-blue w3-large w3-border w3-border-pink" title='${langObj.popupMsgs[5].msg}' onclick="shell.openPath('${process.platform === 'win32' ? mp.replace(/\\/g, '/') : mp}')"></span><span class="icon-usb3"></span>${langObj.popupMsgs[5].msg} ${mp.replace(/\\/g, '/')}</button></h3>`
-  }
-  bootbox.hideAll()
-  if (errFlag) {
-    bootbox.dialog({
-      message: `<div class="errMessage w3-center"><span class="w3-closebtn" onclick="location.reload()">&times;</span><h2>An Error Has Occured.</h2>${$('#AIO-ERR').html()}<h3>${strtOver}</h3><h3>${saveBtn}</h3><h3>${viewLog}</h4><h2>Please Try Again.</h4></div>`,
-      className: 'finishedMessage',
-      closeButton: false
-    })
-  } else {
-    setTimeout(() => {
-      var finalbox = bootbox.dialog({
-        message: `<span class="w3-closebtn" onclick="postInstallTitle()">&times;</span><div class="w3-center w3-container w3-blue-grey" style="line-height:1.5;"><h1><small class="icon-bolt3"></small> ${langObj.popupMsgs[20].msg} <small class="icon-magic-wand"></small></h1><h3>${strtOver}</h3><h3>${viewLog}</h3><h3>${openUSB}</h3><h3>${cp2usb}</h3><h3>${saveBtn}</h3><h3>${closeApp}</h3></div>`,
-        className: 'finishedMessage',
-        closeButton: false
-      })
-      finalbox.on('shown.bs.modal', () => {
-        $('#startOver').focus()
-      })
-    }, 100)
-  }
-  setTimeout(() => {
-    appendAIOlog(`<li style='color:#000000;font-weight:800;'><em>Finished!</em></li></ul></div>`)
-  }, 1000)
-}
-
-function postInstallTitle () {
-  bootbox.hideAll()
-  $('.twkfltr').hide()
-  document.getElementById(`mzd-title`).innerHTML = `${viewLog}${document.getElementById('mzd-title').innerHTML}${strtOver}`
+  if (!keeplog) return
+  const warn = (err) => { if (err) console.warn(err) }
+  fs.appendFile(logFile, `<li>${escapeHTML(logMsg)}</li>\n`, warn)
+  if (fs.existsSync(tmpdir)) fs.appendFile(path.join(tmpdir, `${logFileName}.md`), `- ${logMsg}\n`, warn)
 }
 
 function saveInstallerOps (user) {
@@ -1345,10 +1157,6 @@ function saveInstallerOps (user) {
   settings.set('testBackups', user.backups.test)
   settings.set('skipConfirm', user.backups.skipconfirm)
   settings.set('apps2resources', user.backups.apps2resources)
-}
-
-function cleanCopyDir () {
-  removePath(`${tmpdir}`, () => { appendAIOlog(`<li style='color:#ff3366'>Deleted '_copy_to_usb' Folder</li>`) })
 }
 
 function casdkAppOptions (apps, inst) {
@@ -1414,17 +1222,19 @@ function buildCASDK (user, apps) {
   casdkAppOptions(apps, user.casdk.inst)
   if (user.casdk.inst) {
     fs.mkdirSync(`${tmpdir}/casdk/`, { recursive: true })
-    if (!user.casdkAppsOnly) {
-      tweaks2write.push(`${builddir}00__casdk-i.txt`)
-      tweaks2write.push(`${builddir}00_storage-i.txt`)
-      if (user.casdk.region === 'eu') {
-        fs.writeFileSync(`${varDir}/casdkreg.txt`, `sed -i "s/'na'/'eu'/g" /jci/gui/apps/custom/runtime/runtime.js && log_message "===                      Region Changed to EU                         ==="`)
-      } else {
-        fs.writeFileSync(`${varDir}/casdkreg.txt`, `sed -i "s/'eu'/'na'/g" /jci/gui/apps/custom/runtime/runtime.js && log_message "===                      Region Changed to NA                         ==="`)
+    addUntestedOnV74('CASDK', () => {
+      if (!user.casdkAppsOnly) {
+        tweaks2write.push(`${builddir}00__casdk-i.txt`)
+        tweaks2write.push(`${builddir}00_storage-i.txt`)
+        if (user.casdk.region === 'eu') {
+          fs.writeFileSync(`${varDir}/casdkreg.txt`, `sed -i "s/'na'/'eu'/g" /jci/gui/apps/custom/runtime/runtime.js && log_message "===                      Region Changed to EU                         ==="`)
+        } else {
+          fs.writeFileSync(`${varDir}/casdkreg.txt`, `sed -i "s/'eu'/'na'/g" /jci/gui/apps/custom/runtime/runtime.js && log_message "===                      Region Changed to NA                         ==="`)
+        }
+        tweaks2write.push(`${varDir}/casdkreg.txt`)
       }
-      tweaks2write.push(`${varDir}/casdkreg.txt`)
-    }
-    tweaks2write.push(`${builddir}00__casdkapps-i.txt`)
+      tweaks2write.push(`${builddir}00__casdkapps-i.txt`)
+    })
     copydir(`${builddir}casdk`, `${tmpdir}/casdk`, function (stat, filepath, filename) {
       if (filepath.includes(`apps`)) {
         return false
@@ -1440,8 +1250,7 @@ function buildCASDK (user, apps) {
   } else if (user.casdk.uninst) {
     tweaks2write.push(user.casdkAppsOnly ? `${builddir}00__casdkapps-u.txt` : `${builddir}00__casdk-u.txt`)
   } else {
-    errFlag = true
-    finishedMessage()
+    aioLog('Nothing to build', 'Choose to install or to uninstall CASDK')
     return
   }
   writeTweaksFile()
@@ -1477,19 +1286,16 @@ function buildAutorunInstaller (user) {
     try {
       fs.mkdirSync(`${tmpdir}`, { recursive: true })
     } catch (e) {
-      errFlag = true
       aioLog(`ERROR CREATING ${tmpdir}`, e)
     }
   }
   copydir(`${approot}/files/tweaks/cmu-autorun/installer`, `${tmpdir}`, (err) => {
     if (err) {
-      errFlag = true
       aioLog('ERROR COPYING AUTORUN FILES', err)
     } else {
       if (user.autorun.id7recovery || user.autorun.serial) {
         copydir(`${approot}/files/tweaks/cmu-autorun/sdcard/recovery`, `${tmpdir}`, (err) => {
           if (err) {
-            errFlag = true
             aioLog('ERROR COPYING ID7RECOVERY FILES', err)
           } else {
             removeMatching(tmpdir, '**/*.md')
@@ -1514,75 +1320,165 @@ function buildAutorunInstaller (user) {
   })
 }
 
-function addWifiAP (user) {
-  filesComplete = true
-  opsComplete = true
-  if (user.autorun.autoADB || user.autorun.autoWIFI) {
-    copydir(`${approot}/files/tweaks/cmu-autorun/sdcard/recovery-extra`, `${tmpdir}`, (err) => {
-      if (err) {
-        errFlag = true
-        aioLog('ERROR COPYING AUTORUN FILES', err)
-      }
+async function addWifiAP (user) {
+  const copy = (dir) => copyModule(`${approot}/files/tweaks/cmu-autorun/sdcard/${dir}`, tmpdir)
+  try {
+    if (user.autorun.autoADB || user.autorun.autoWIFI) {
+      await copy('recovery-extra')
       if (!user.autorun.autoADB) {
-        removeMatching(tmpdir, '*-start-adb/')
+        removeMatching(tmpdir, '*-start-adb')
         removePath(`${tmpdir}/adb`)
       }
-      if (!user.autorun.autoWIFI) {
-        removeMatching(tmpdir, '*-start-wifiAP/')
+      if (!user.autorun.autoWIFI || !await askWifiConfig()) {
+        removeMatching(tmpdir, '*-start-wifiAP')
       }
-    })
+    }
+    if (user.autorun.dryrun && !user.autorun.serial) await copy('dryrun')
+    if (user.autorun.serial) {
+      for (const pattern of ['jci-autoupdate', '*.temp', '*.txt', '*.md', '*.up', '*.sh']) removeMatching(tmpdir, pattern)
+    }
+  } catch (e) {
+    aioLog('Could not add the autorun files', e)
+    return
   }
-  if (user.autorun.dryrun && !user.autorun.serial) {
-    copydir(`${approot}/files/tweaks/cmu-autorun/sdcard/dryrun`, `${tmpdir}`, (err) => {
-      if (err) { errFlag = true }
-    })
-  }
-  if (user.autorun.autoWIFI) {
-    bootbox.hideAll()
-    var wificonfig = '# This is your wifiAP.config file\nexport NETWORK_WIFI_SSID=YourSSID\nexport NETWORK_WIFI_PASSWORD=YourSSIDpassword\n'
+  filesComplete = true
+  opsComplete = true
+  printAIOlog()
+}
+
+// Asks for the name and password of the WiFi access point. Resolves to false when they were not entered.
+function askWifiConfig () {
+  const wificonfig = '# This is your wifiAP.config file\nexport NETWORK_WIFI_SSID=YourSSID\nexport NETWORK_WIFI_PASSWORD=YourSSIDpassword\n'
+  return new Promise((resolve) => {
     bootbox.prompt({
-      title: "You <b>MUST REPLACE THE VALUES</b> <em>'YourSSID'</em> and <em>'YourSSIDPassword'</em> with <b>your own values</b> to run the WiFi AP!",
+      title: "Replace <em>YourSSID</em> and <em>YourSSIDpassword</em> with a name and password for the car's WiFi",
       inputType: 'textarea',
       className: 'wifiSSIDprompt',
       value: wificonfig,
-      callback: function (result) {
-        if (result === null || result === wificonfig) {
-          bootbox.alert({
-            size: 'small',
-            title: 'Values Were Not Changed',
-            message: 'WiFi AP Will not be installed',
-            callback: () => {
-              removeMatching(tmpdir, '*-start-wifiAP/')
-              serialCheck(user)
-            }
-          })
-        } else {
-          fs.writeFileSync(`${tmpdir}/*-start-wifiAP/wifiAP.config`, result + '\n')
-          serialCheck(user)
+      callback: (result) => {
+        if (result === null || /YourSSID/i.test(result)) {
+          aioLog('WiFi AP left out, the name and password were not changed')
+          resolve(false)
+          return
         }
+        fs.writeFileSync(`${tmpdir}/02-start-wifiAP/wifiAP.config`, result + '\n')
+        resolve(true)
       }
     })
-  } else {
-    serialCheck(user)
-  }
+  })
 }
 
-function serialCheck (user) {
-  if (user.autorun.serial) {
-    try {
-      fs.unlinkSync(`${tmpdir}/jci-autoupdate`)
-      removeMatching(tmpdir, '*.temp')
-      removeMatching(tmpdir, '*.txt')
-      removeMatching(tmpdir, '*.md')
-      removeMatching(tmpdir, '*.up')
-      removeMatching(tmpdir, '*.sh')
-    } catch (e) {
-      let m = `${e} - An Error Occured.`
-      aioLog(m, m)
-      finishedMessage()
+function copyModule (from, to) {
+  return new Promise((resolve, reject) => copydir(from, to, (err) => err ? reject(err) : resolve()))
+}
+
+/* ********************************************************************** *\
+|*  UNIFIED USB MOD INSTALLER                                             *|
+|*  Assembles the cmu-autorun "sdcard" master-run payload (run.sh +       *|
+|*  autorun.conf + the selected mod modules) so the user ticks the mods   *|
+|*  they want - wireless Android Auto, Ethernet SSH, Wi-Fi AP SSH, etc. - *|
+|*  and installs them all from a single USB drive.                        *|
+\* ********************************************************************** */
+function buildUsbModInstaller (user) {
+  var m = user.usbmods || {}
+  var sdcard = `${approot}/files/tweaks/cmu-autorun/sdcard`
+  /* module -> folder map; only the selected ones are copied to the drive */
+  var modules = [
+    { on: m.aa, dir: 'headunit' },
+    { on: m.sshEth, dir: 'ethernet-ssh' },
+    { on: m.sshWifi, dir: 'temporary-ssh-access' },
+    { on: m.wifiAP, dir: 'WifiAP-toggle' },
+    { on: m.adb, dir: 'adb' },
+    { on: m.screenshots, dir: 'screenshots' },
+    { on: m.memlog, dir: 'memory-log' },
+    { on: m.dryrun, dir: 'dryrun' }
+  ].filter((x) => x.on)
+
+  try {
+    fs.mkdirSync(`${tmpdir}`, { recursive: true })
+    fs.copyFileSync(`${sdcard}/run.sh`, `${tmpdir}/run.sh`)
+    aioLog('Copied master run.sh')
+  } catch (e) {
+    aioLog('ERROR COPYING run.sh', e)
+    return
+  }
+
+  var copyNext = function (i) {
+    if (i >= modules.length) {
+      finishUsbMods(user)
       return
     }
+    copydir(`${sdcard}/${modules[i].dir}`, `${tmpdir}/${modules[i].dir}`, (err) => {
+      if (err) {
+        aioLog(`ERROR COPYING ${modules[i].dir} module`, err)
+        return
+      }
+      aioLog(`Copied ${modules[i].dir} module`)
+      copyNext(i + 1)
+    })
   }
+  copyNext(0)
+}
+
+function finishUsbMods (user) {
+  var m = user.usbmods || {}
+  var bool = (v) => (v ? '1' : '0')
+  var conf = `######################################
+## autorun.conf
+## Config file for the Master Autorun Script (run.sh)
+## Do Not Run Script = 0
+## Run Script = 1
+## Generated by MZD-AIO-TI
+######################################
+
+### RUN_DRYRUN
+##  Dry Run Script (confirms autorun is working)
+RUN_DRYRUN=${bool(m.dryrun)}
+
+### RUN_ADB
+##  SSH over USB via ADB
+RUN_ADB=${bool(m.adb)}
+
+### RUN_SSH
+##  Temporary SSH Access (Wi-Fi AP, ssh on port 7777)
+RUN_SSH=${bool(m.sshWifi)}
+
+### RUN_SSH_ETH
+##  Ethernet SSH - wired SSH over a USB-Ethernet dongle (ssh on port 24000)
+RUN_SSH_ETH=${bool(m.sshEth)}
+
+### RUN_WIFI
+##  Wifi AP Toggle Script
+RUN_WIFI=${bool(m.wifiAP)}
+
+### RUN_SS
+##  Take Screenshots
+RUN_SS=${bool(m.screenshots)}
+
+### RUN_AA
+##  Run Android Auto Headunit App (wireless Android Auto mod)
+RUN_AA=${bool(m.aa)}
+##  Android Auto sub-options (only used when RUN_AA=1)
+AA_WIFI=${bool(m.aaWifi)}
+AA_CARGPS=${bool(m.aaCarGPS)}
+AA_REVGPS=${bool(m.aaRevGPS)}
+
+### RUN_ML
+##  Memory Logging
+RUN_ML=${bool(m.memlog)}
+`
+  try {
+    fs.writeFileSync(`${tmpdir}/autorun.conf`, conf)
+    aioLog('Wrote autorun.conf from selected mods')
+  } catch (e) {
+    aioLog('ERROR WRITING autorun.conf', e)
+    return
+  }
+  /* docs are not needed on the drive */
+  removeMatching(tmpdir, '**/*.md')
+  removeMatching(tmpdir, '**/README.txt')
+  filesComplete = true
+  opsComplete = true
   printAIOlog()
 }
 

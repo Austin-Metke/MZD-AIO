@@ -1,7 +1,12 @@
 show_message "INSTALL ${COLORTHEME} CUSTOM INFOTAINMENT COLOR THEME ..."
 log_message "=====****** INSTALL ${COLORTHEME} CUSTOM INFOTAINMENT COLOR THEME ... *******====="
 
-cp -a ${MYDIR}/config/color-schemes/${COLORTHEME}/jci / && log_message "===                       COLORTHEME = ${COLORTHEME}                           ==="
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_swap colors "${MYDIR}/config/color-schemes/${COLORTHEME}"
+else
+  cp -a ${MYDIR}/config/color-schemes/${COLORTHEME}/jci / && log_message "===                       COLORTHEME = ${COLORTHEME}                           ==="
+fi
 
 rm -f /jci/gui/common/images/*.aio
 

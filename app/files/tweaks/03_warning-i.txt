@@ -3,7 +3,12 @@ show_message "REMOVE SAFETY WARNING FROM REVERSE CAMERA ..."
 log_message "===******* INSTALL REMOVE SAFETY WARNING FROM REVERSE CAMERA ... *****==="
 
 # Copy reverse camera safety warning images
-cp -a ${MYDIR}/config/safety-warning-reverse-camera/jci/nativegui/images/*.png /jci/nativegui/images/
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_swap warning "${MYDIR}/config/safety-warning-reverse-camera"
+else
+  cp -a ${MYDIR}/config/safety-warning-reverse-camera/jci/nativegui/images/*.png /jci/nativegui/images/
+fi
 log_message "===               Reverse Camera Safety Warning Removed               ==="
 
 log_message "==*** END INSTALLATION OF REMOVE SAFETY WARNING FROM REVERSE CAMERA ***=="
