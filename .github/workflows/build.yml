@@ -16,7 +16,8 @@ jobs:
         include:
           - { name: Linux, os: ubuntu-latest, app: releases/linux-unpacked/AIO }
           - { name: macOS, os: macos-latest, app: releases/mac-arm64/MZD-AIO-TI.app/Contents/MacOS/MZD-AIO-TI }
-          - { name: Windows, os: windows-latest, app: releases/win-unpacked/MZD-AIO-TI.exe }
+          # drivelist is compiled on install, its node-gyp does not know newer Visual Studio versions
+          - { name: Windows, os: windows-2022, app: releases/win-unpacked/MZD-AIO-TI.exe }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45

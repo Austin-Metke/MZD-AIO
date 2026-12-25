@@ -306,7 +306,7 @@ You need a USB drive of 8 to 32 GB, formatted as FAT32 with an MBR partition tab
 
 ### Build it yourself
 
-Needs [Node.js](https://nodejs.org) 22 or newer.
+Needs [Node.js](https://nodejs.org) 22 or newer, Python and a C++ compiler (Windows: Visual Studio 2022 with "Desktop development with C++", macOS: `xcode-select --install`, Debian and Ubuntu: `build-essential`).
 
 ```bash
 npm install

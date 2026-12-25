@@ -92,7 +92,7 @@
       "color-schemes/**/*",
       "castscreenApp/*.apk"
     ],
-    "compression": "maximum",
+    "compression": "normal",
     "mac": {
       "category": "public.app-category.utilities",
       "target": [
