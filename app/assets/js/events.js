@@ -1,33 +1,4 @@
 /* jshint esversion:6, -W033, -W117, -W097, -W116 */
-/* Automatically Open Background Dialog and Speedcam DL On First Checkbox Click Only */
-const selectBgDir = $('.menuCheck.bg input')
-$(function () {
-  /* Attempt to download speedcam patch files if they don't exist */
-  angular.element($('.install-check input#IN23')).on('click', function () {
-    if ($('.install-check input#IN23, .uninstall-check input#UN23').hasClass('ng-pristine') && !hasSpeedCamFiles) {
-      bootbox.confirm({
-        title: 'The Color Scheme Tweak Requires Additional Files.',
-        message: 'Download Speedcam Patch Files?',
-        buttons: {
-          confirm: {
-            label: 'Download'
-          },
-          cancel: {
-            label: 'Cancel'
-          }
-        },
-        callback: function (result) {
-          if (result) {
-            ipc.send('download-aio-files', 'speedcam-patch.zip')
-          } else {
-            angular.element($('.install-check input#IN23')).scope().checked = false
-            window.alert('You Must Download Speedcam Patch Files To Apply Speedcam Tweak')
-          }
-        }
-      })
-    }
-  })
-})
 ipc.on('already-downloaded', function (event, filename) {
   bootbox.confirm({
     message: 'You have already downloaded these files! Would you like to redownload and overwrite files?',
@@ -91,11 +62,11 @@ ipc.on('selected-offscreen-bg', function (event, filepath) {
   bgNotification.onclick = () => {}
   snackbar(`Your Infotainment Off-Screen Background: <img src="${outFile}?` + new Date().getTime() + `" alt="${filepath}">`)
 })
-ipc.on('set-bg', (prev) => {
+ipc.on('set-bg', (event, prev) => {
   var bgNoCache = `${getBackground}?` + new Date().getTime()
   document.getElementById('imgframe').innerHTML = `<img src='${bgNoCache}' />`
   document.getElementById('imgmodal').innerHTML = `<img src='${bgNoCache}' />`
-  if (`${prev}` === true) {
+  if (prev === true) {
     $('#imgframe').click()
   }
 })
@@ -111,10 +82,6 @@ ipc.on('selected-album-art', function (event, filepath) {
     snackbar(`Blank Album Art: ${bgNoCache}`)
   }, 2000)
 })
-ipc.on('aio-info', function (event) {
-  $('#FW_VER').attr('data-content', `FW_VERSION: ${persistantData.get('FW')}`)
-  $('#FW_VER').show()
-})
 ipc.on('close-featherlight', function (event) {
   $.featherlight.current().close()
 })
@@ -126,33 +93,3 @@ ipc.on('go-home', function () {
   ipc.send('focus-main-window')
   $('#goHome').click()
 })
-/*
-$(function(){
-/* Drag & Drop Functionality * /
-const holder = document.getElementById('dropimg')
-//const qholder = $('#dropimg > .w3-center')
-var backgrounds = []
-holder.ondragover = (e) => {
-holder.innerHTML = '<h1 style="color:red">DROP!</h1>' + e.dataTransfer.files.path
-return false
-}
-holder.ondragleave = holder.ondragend = (e) => {
-for (let f of e.dataTransfer.files) {
-console.log('File(s) you dragged here: ', f.path)
-backgrounds.push(f.path)
-}
-console.log(backgrounds)
-return false
-}
-holder.ondrop = (e) => {
-e.preventDefault()
-for (let f of e.dataTransfer.files) {
-console.log('File(s) you dragged here: ', f.path)
-backgrounds.push(f.path)
-}
-console.log(backgrounds)
-return false
-}
-})
-
-*/

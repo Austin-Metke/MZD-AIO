@@ -51,7 +51,7 @@ var dataURL = ''
 var aioURL = ''
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = true
 var helpClick = false
-var updateVer = 286
+var updateVer = 290
 // require('./lib/log')('MZD-AIO-LOG')
 // var output = process.stdout
 // var errorOutput = process.stderr
@@ -97,17 +97,9 @@ fs.readdir(testFolder, (err, files) => {
 })
 */
 
-function saveMenuLock () {
-  persistantData.set('menuLock', !persistantData.get('menuLock'))
-  $('body, .hideNav, .w3-overlay').toggleClass('showNav')
-}
 /* Create Temporary Folder To Hold Images Before Compiling */
 if (!fs.existsSync(varDir)) {
   fs.mkdirSync(varDir, { recursive: true })
-}
-
-function helpMessageFreeze (item) {
-  $(item).children().toggleClass('w3-show')
 }
 
 function runAAPatcher (apk) {
@@ -168,7 +160,6 @@ function autoHelp () {
 }
 
 function myStance () {
-  ipc.send('reset-window-size')
   // $.featherlight('views/stance.htm', { closeSpeed: 2000, variant: 'myStance', afterClose: updateNotesCallback })
   updateNotesCallback()
 }
@@ -204,17 +195,13 @@ function updateNotes () {
   bootbox.hideAll()
   $.get('views/update.htm', function (data) { $('#changelog').html(data) })
   bootbox.dialog({
-    title: `<div class='w3-center'>Welcome To MZD-AIO-TI v${app.getVersion()} | MZD All In One Tweaks Installer</div>`,
-    message: `<div id='changelog'></div><button id='upVerBtn' style='display:none;font-weight:800;' class='w3-btn w3-hover-green w3-hover-text-black w3-display-bottommiddle' onclick='bootbox.hideAll();'>OK</button><br>`,
+    title: `New in MZD-AIO ${app.getVersion()}`,
+    message: `<div id='changelog'></div>`,
     className: 'update-info',
     size: 'large',
     closeButton: true
   })
-  setTimeout(() => {
-    $('.modal-dialog').animate({ 'margin-top': '40px', 'margin-bottom': '60px' }, 3000)
-    $('#upVerBtn').fadeIn(5000)
-    persistantData.set('updated', true)
-  }, 2000)
+  persistantData.set('updated', true)
 }
 
 function firstTimeVisit () {
@@ -251,99 +238,53 @@ function updateNotesCallback () {
     }
   } else {
     persistantData.set('visits', 1)
-    $('body').prepend('<div id="super-overlay" style="z-index:999999;width:9999px;height:9999px;display:block;position:fixed;background:transparent;"></div>')
-    var firstTimeMessage = bootbox.dialog({
-      title: `<div class='w3-center'>Welcome To MZD-AIO-TI v${app.getVersion()} | MZD All In One Tweaks Installer</div>`,
-      message: `<div class='w3-center'><h3>Welcome to the AIO!</h3></div><div class='w3-justify'> <b>All changes happen at your own risk! Please understand that you can damage or brick your infotainment system running these tweaks!  If you are careful, follow all instructions carefully, and heed all warnings, the chances of damaging your system are greatly reduced.<br>For more help, open the <a href='' onclick='helpDropdown()'>Help Panel</a> or visit <a href='https://mazdatweaks.com' class="link">MazdaTweaks.com</a><br><br>I appreciate feedback<br>use the <a href='' onclick='$("#feedback").click()'>feedback link</a> below to let me know what you think.<br><br><a href class='w3-btn w3-blue' onclick='$("#tourBtn").click()'>Take The Tour</a><br></center><br><h2><b>***NOTE: FOR FIRMWARE V59.00.502+*** CAN ONLY INSTALL TWEAKS AFTER <a href="" onclick="externalLink('im-super-serial')" title="By Serial Connection">GAINING ACCESS VIA SERIAL CONNECTION </a><b>.  THEN YOU WILL NEED TO INSTALL THE AUTORUN & RECOVERY SCRIPTS AFTER GAINING SERIAL ACCESS.</h2><br></b></div><div id="first-time-msg-btn" class="w3-center"><img class='loader' src='./files/img/load-0.gif' alt='...' /></div>`,
+    persistantData.set('updated', true)
+    bootbox.alert({
+      title: 'Welcome to MZD-AIO',
+      message: '<p>This app puts tweaks for your Mazda Connect system on a USB drive. You install them in the car by touch, without a keyboard.</p><p><b>All changes are at your own risk.</b> They can damage the infotainment system or leave it unusable. Read the notes for each tweak, start with a few, and keep the USB drive with the backups.</p>',
+      buttons: { ok: { label: 'I understand' } },
       closeButton: false,
       className: 'first-time-dialog'
     })
-    setTimeout(() => { $('#super-overlay').remove() }, 9000)
-    setTimeout(() => {
-      $('#first-time-msg-btn').html(`<button id='newVerBtn' style='display:none' class='w3-btn w3-hover-text-light-blue w3-display-bottommiddle' onclick='bootbox.hideAll()'>OK</button><br>`)
-      $('#newVerBtn').fadeIn(10000)
-    }, 5000)
   }
   dataCheck()
 }
 
 function helpDropdown () {
-  var x = document.getElementById('helpDrop')
-  var y = document.getElementById('helpDropBtn')
-  if (!x.className.includes('w3-show')) {
-    x.className += ' w3-show'
-    y.innerHTML = "<span class='icon-x'></span>"
-    document.getElementById('sidenavOverlay').display = 'block'
-    if (!helpClick) {
-      let myNotification = new Notification('Help', {
-        body: 'Visit MazdaTweaks.com for more help',
-        icon: 'favicon.ico',
-        tag: 'MZD-AIO-TI',
-        silent: true
-      })
-      myNotification.onclick = () => {
-        externalLink('mazdatweaks')
-      }
-      snackbar(`Visit <a href onclick='externalLink("mazdatweaks")'>MazdaTweaks.com</a> for more help`)
-    }
-    helpClick = true
-  } else {
-    closeHelpDrop()
-  }
+  document.getElementById('helpDrop').hidden = false
 }
 
 function closeHelpDrop () {
-  var x = document.getElementById('helpDrop'),
-    y = document.getElementById('helpDropBtn')
-  if (x) {
-    x.className = x.className.replace(' w3-show', '')
-  }
-  if (y) {
-    y.innerHTML = "<span class='icon-cog3'></span>"
-  }
+  document.getElementById('helpDrop').hidden = true
 }
-// Normal Drop Down Menus
-function dropDownMenu (id) {
-  var x = document.getElementById(id)
-  var y = $('#' + id)
-  if (!x.className.includes('w3-show')) {
-    $('.w3-dropdown-content').removeClass('w3-show')
-    x.className += ' w3-show'
-  } else {
-    x.className = x.className.replace(' w3-show', '')
-  }
-  y.on({
-    mouseleave: function () {
-      y.toggleClass('w3-show')
-    }
-  })
+
+function toggleMenu (open) {
+  const menu = document.getElementById('aioMenu')
+  menu.hidden = !(open === undefined ? menu.hidden : open)
+  document.getElementById('aioMenuShade').hidden = menu.hidden
+  document.getElementById('menuButton').setAttribute('aria-expanded', !menu.hidden)
 }
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return
+  toggleMenu(false)
+  closeHelpDrop()
+})
 
 function toggleFullScreen () {
   ipc.send('toggle-fullscreen')
   $('.icon-fullscreen').toggleClass('icon-fullscreen-exit')
 }
-// Extra Options Togglers
-var togg = false
-
-function toggleOps (x) {
-  $(x).toggleClass('icon-plus-square').toggleClass('icon-minus-square')
+// The short links on trevelopment.win no longer work
+const LINKS = {
+  copyleft: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  'cmu-autorun': 'https://github.com/Trevelopment/cmu-autorun',
+  pullrequest: 'https://github.com/Austin-Metke/MZD-AIO/pulls',
+  releases: 'https://github.com/Austin-Metke/MZD-AIO/releases',
+  touchtune: 'https://github.com/Miatafy/TouchTune',
+  mazda3revolution: 'https://www.mazda3revolution.com/forums/2014-2018-mazda-3-skyactiv-audio-electronics/'
 }
-
-function toggleAllOps () {
-  var x = $('.toggleExtra')
-  if (togg) {
-    $('#alltoggle').addClass('icon-minus-alt').removeClass('icon-plus-alt')
-    x.removeClass('icon-plus-square').addClass('icon-minus-square')
-  } else {
-    $('#alltoggle').removeClass('icon-minus-alt').addClass('icon-plus-alt')
-    x.addClass('icon-plus-square').removeClass('icon-minus-square')
-  }
-  togg = !togg
-}
-
 function externalLink (link) {
-  shell.openExternal(`http://trevelopment.win/${link}`)
+  shell.openExternal(LINKS[link] || 'https://mazdatweaks.com')
 }
 
 function cleanArray (actual) {
@@ -363,7 +304,7 @@ function copyCode (x) {
 }
 
 function donate () {
-  shell.openExternal('http://trevelopment.win/donate')
+  shell.openExternal('https://mazdatweaks.com')
 }
 // Returns list of USB Drives
 async function getUSBDrives () {
@@ -393,31 +334,7 @@ function getParameterByName (name, url) {
   return decodeURIComponent(results[2].replace(/\+/g, ' '))
 }
 
-function alternateLayout () {
-  $('#options, #sidePanel').toggleClass('alt-layout')
-}
-
-function secretMenu () {
-  $(`<div id="secretMenu" class="w3-card-12 w3-container">
-  <header class="w3-container w3-teal">
-  <span onclick="$(this).parent().parent().remove()"
-  class="w3-closebtn">&times;</span>
-  <h2>Secret Menu</h2>
-  </header>
-  <div class="w3-container">
-  <button class="w3-btn w3-red w3-hover-yellow w3-ripple w3-border" onclick="persistantData.delete('lang')">Reset Language Variable</button>
-  <button class="w3-btn w3-green w3-hover-indigo w3-ripple w3-border" onclick="$('#instAll').click()">Install All</button>
-  <button class="w3-btn w3-deep-orange w3-hover-red w3-ripple w3-border" onclick="$('#uninstAll').click()">Uninstall All</button>
-  <button class="w3-btn w3-blue w3-hover-yellow w3-ripple w3-border" onclick="openDlFolder()">Downloaded Files</button>
-  </div>
-  <footer class="w3-container w3-teal">
-  <p>Modal Footer</p>
-  </div>`).insertAfter($('#snackbar'))
-  $('#secretMenu').fadeOut(10000)
-}
-
 function toggleOverDraws () {
-  $('.spdConfigInst').click(function () { $('#autorunCheck').toggle() })
 }
 
 function writeRotatorVars (imgs) {
@@ -435,17 +352,8 @@ function saveAIOLogHTML () {
   a.click()
 }
 
-// Release page to open from "Check For Update" (e.g. the fork's GitHub releases).
-// Opened in the browser: remote pages must not load into this Node-enabled window.
-var updateCheckURL = ''
-
-function checkForUpdate (ver) {
-  // Stub: the old update page (aio.trevelopment.com) no longer exists
-  if (updateCheckURL) {
-    shell.openExternal(updateCheckURL)
-  } else {
-    snackbar(`Update checks are not available yet. You are running MZD-AIO-TI v${app.getVersion()}.`)
-  }
+function checkForUpdate () {
+  externalLink('releases')
 }
 
 function formatDateCustom (dateFormatType) {
@@ -479,33 +387,18 @@ function getAIOver () {
 }
 
 function showCompatibility () {
-  $(`<div id="compatibilityCheck" class="w3-small w3-padding" style="width:100%;max-width:1200px;margin:auto;background:rgba(0,0,0,.8);color:#fff;">
-  <header class="w3-container w3-indigo">
-  <span onclick="$(this).parent().parent().remove()"
-  class="w3-closebtn">&times;</span>
-  <h2>Compatibility</h2>
-  </header>
-  <div class="w3-container">
-  <div class="w3-panel w3-center">
-  <H2> **AIO IS COMPATIBLE WITH ALL FW V55, V56, V58, V59 AND UP TO V70.00.352** </H2>
-  <h3 style="text-transform: capitalize;">NOTE: FW v59.00.502+ <a href="" onclick="externalLink('im-super-serial')">Requires Additional Steps To Install Tweaks.</a>  If updating to v59.00.502+ install Autorun & Recovery Scripts to allow Tweaks to be installed after updating.</h3>
-  <h3 style="text-transform: capitalize;">WARNING: FW v70.00.335+ <a href="" onclick="externalLink('id7')">Requires Making A Serial Connection <strong>Before Updating</strong>.</a></h3>
-  </div>`).insertAfter($('#mzd-title'))
+  bootbox.alert({
+    title: 'Compatibility',
+    className: 'compatibility',
+    message: `<p>For Mazda Connect systems with firmware 55, 56, 58, 59, 70 and 74. The newer Mazda Connect without a touchscreen menu (2019 Mazda 3 and later designs) is a different system and is not supported.</p>
+      <table class="compat"><thead><tr><th>Firmware</th><th>How the installation starts in the car</th></tr></thead><tbody>
+      <tr><td>55 to 59.00.4xx</td><td>By itself, from the USB drive</td></tr>
+      <tr><td>59.00.502 to 70</td><td>With the launcher on the USB drive. Not confirmed on these versions. If it does not start, a serial connection is needed.</td></tr>
+      <tr><td>74.00.324</td><td>With the launcher on the USB drive</td></tr>
+      <tr><td>74.00.331 and newer</td><td>With the launcher, not confirmed. There is no public firmware file to repair these versions.</td></tr></tbody></table>
+      <p>Uninstall all tweaks before you update the firmware.</p>`
+  })
 }
-$(function () {
-  $('.toggleExtra.1').addClass('icon-plus-square').removeClass('icon-minus-square')
-  setTimeout(() => {
-    $('#IN21').click(function () {
-      snackbar('THERE MAY BE ISSUES REGARDING COMPATIBILITY WITH THIS TWEAK. AFTER INSTALLING, YOUR USB PORTS MAY BECOME UNREADABLE TO THE CMU. <h5>AUTORUN-RECOVERY SCRIPT WILL BE INSTALLED IN CASE RECOVERY BY SD CARD SLOT IS NEEDED TO RECOVER USB FUNCTION</h5>')
-    })
-    $('#advancedOptions').click(function () {
-      $('.advancedOp, #twkOpsTitle').toggle()
-      $('.sidePanel').toggleClass('adv')
-      if ($('#IN21').prop('checked')) { $('#IN21').click() }
-    })
-  }, 1000)
-  $('body').css('overflow', 'auto')
-})
 
 function toggleTips () {
   showSpdHints = !showSpdHints

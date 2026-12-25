@@ -76,82 +76,90 @@ function buildTweakFile (user, apps) {
 
 function buildTweaksConfig (user, apps) {
   setTimeout(() => {
-    /* Unified USB Mod Installer (cmu-autorun sdcard master-run method) */
-    if (user.autorun.usbmods && !user.restore.full) {
-      buildUsbModInstaller(user)
-      return
-    }
-    /* Autorun Script Installer */
-    if (user.autorun.installer && !user.restore.full) {
-      buildAutorunInstaller(user)
-      return
-    }
     try {
-      fs.mkdirSync(`${tmpdir}/config/`, { recursive: true })
+      addFiles(user, apps)
     } catch (e) {
-      var m = `${e} - Error occured while creating '_copy_to_usb' folder. Try closing all other running programs and folders before compiling.`
-      aioLog(e.message, m)
-      return
-    }
-    tweaksFileName = user.runsh ? 'run' : 'tweaks'
-    /* Full System Restore Script */
-    if (user.restore.full) {
-      fullSystemRestore(user)
-      return
-    }
-    /* CASDK Installer */
-    if (user.casdk.inst || user.casdk.uninst) {
-      if (apps) {
-        buildCASDK(user, apps)
-        removePath(`${tmpdir}/config/`)
-        removePath(`${tmpdir}/config_org/`)
-        return
-      }
-    }
-    // first back up JCI folder if chosen
-    if (user.mainOps.includes(1)) {
-      addTweak('00_backup.txt')
-    }
-    if (user.mainOps.includes(0) || user.options.includes(21)) {
-      addUntestedOnV74('ENABLE WIFI', () => addTweak('00_wifi.txt'))
-    }
-    if (user.mainOps.includes(4) || user.options.includes(21)) {
-      addUntestedOnV74('SSH_BRINGBACK', () => addTweak('00_sshbringback.txt'))
-    }
-    if (user.options.includes(16)) {
-      fs.mkdirSync(`${tmpdir}/config/blank-album-art-frame/jci/gui/common/images/`, { recursive: true })
-      var inStr = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
-      inStr.on('error', function (err) {
-        aioLog('ERROR: NO BLANK ALBUM ART CHOSEN')
-        ipc.send('default-blnk-art')
-        setTimeout(() => {
-          var inStr2 = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
-          inStr2.on('error', function (err) {
-            console.error(err.toString())
-            aioLog(err, 'Error: Missing Blank Album Art')
-          })
-          inStr2.on('open', function () {
-            addBlankAlbumArt(user, this)
-          })
-          inStr2.on('close', function () {
-            if (this.errored) return // 'close' also follows 'error', which already stopped the build
-            aioLog('Missing Blank Album Art... Using Default')
-            checkForColorScheme(user)
-          })
-        }, 3000)
-      })
-      inStr.on('open', function () {
-        addBlankAlbumArt(user, this)
-      })
-      inStr.on('close', function () {
-        if (this.errored) return // 'close' also follows 'error', where the fallback above continues the build
-        aioLog('Blank Album Art Copy Successful!')
-        checkForColorScheme(user)
-      })
-    } else {
-      checkForColorScheme(user)
+      aioLog('The build stopped', e)
     }
   }, 1000)
+}
+
+function addFiles (user, apps) {
+  /* Unified USB Mod Installer (cmu-autorun sdcard master-run method) */
+  if (user.autorun.usbmods && !user.restore.full) {
+    buildUsbModInstaller(user)
+    return
+  }
+  /* Autorun Script Installer */
+  if (user.autorun.installer && !user.restore.full) {
+    buildAutorunInstaller(user)
+    return
+  }
+  try {
+    fs.mkdirSync(`${tmpdir}/config/`, { recursive: true })
+  } catch (e) {
+    var m = `${e} - Error occured while creating '_copy_to_usb' folder. Try closing all other running programs and folders before compiling.`
+    aioLog(e.message, m)
+    return
+  }
+  tweaksFileName = user.runsh ? 'run' : 'tweaks'
+  /* Full System Restore Script */
+  if (user.restore.full) {
+    fullSystemRestore(user)
+    return
+  }
+  /* CASDK Installer */
+  if (user.casdk.inst || user.casdk.uninst) {
+    if (apps) {
+      buildCASDK(user, apps)
+      removePath(`${tmpdir}/config/`)
+      removePath(`${tmpdir}/config_org/`)
+      return
+    }
+  }
+  // first back up JCI folder if chosen
+  if (user.mainOps.includes(1)) {
+    addTweak('00_backup.txt')
+  }
+  if (user.mainOps.includes(0) || user.options.includes(21)) {
+    addUntestedOnV74('ENABLE WIFI', () => addTweak('00_wifi.txt'))
+  }
+  if (user.mainOps.includes(4) || user.options.includes(21)) {
+    addUntestedOnV74('SSH_BRINGBACK', () => addTweak('00_sshbringback.txt'))
+  }
+  if (user.options.includes(16)) {
+    fs.mkdirSync(`${tmpdir}/config/blank-album-art-frame/jci/gui/common/images/`, { recursive: true })
+    var inStr = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
+    inStr.on('error', function (err) {
+      aioLog('ERROR: NO BLANK ALBUM ART CHOSEN')
+      ipc.send('default-blnk-art')
+      setTimeout(() => {
+        var inStr2 = fs.createReadStream(`${varDir}/no_artwork_icon.png`)
+        inStr2.on('error', function (err) {
+          console.error(err.toString())
+          aioLog(err, 'Error: Missing Blank Album Art')
+        })
+        inStr2.on('open', function () {
+          addBlankAlbumArt(user, this)
+        })
+        inStr2.on('close', function () {
+          if (this.errored) return // 'close' also follows 'error', which already stopped the build
+          aioLog('Missing Blank Album Art... Using Default')
+          checkForColorScheme(user)
+        })
+      }, 3000)
+    })
+    inStr.on('open', function () {
+      addBlankAlbumArt(user, this)
+    })
+    inStr.on('close', function () {
+      if (this.errored) return // 'close' also follows 'error', where the fallback above continues the build
+      aioLog('Blank Album Art Copy Successful!')
+      checkForColorScheme(user)
+    })
+  } else {
+    checkForColorScheme(user)
+  }
 }
 
 function addBlankAlbumArt (user, inStr) {
