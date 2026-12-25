@@ -39,9 +39,24 @@ function byId (id) {
 
 // Tweaks by option id, or by name for the ones that are not in the option list.
 // Keep in step with addUntestedOnV74() in build-tweaks.js.
-const UNTESTED_ON_74 = [15, 24, 25, 27, 28, 'wifi', 'sshbringback', 'casdk']
-// The scripts skip these themselves
-const LAST_GROUP = { 10: 5, 21: 4, 26: 4 }
+const UNTESTED_ON_74 = [15, 24, 27, 28, 'wifi', 'sshbringback', 'casdk']
+// The scripts skip these themselves on newer firmware. 25 is the Android Auto
+// app: owners report that it restarts v70 and v74 over and over
+// (https://miatafy.com/resources/aio-on-v74/)
+const LAST_GROUP = { 10: 5, 21: 4, 25: 5, 26: 4 }
+
+// Known side effects reported by owners, shown with the tweak
+const WARNINGS = {
+  wifi: { from: 8, text: 'Owners report that wireless CarPlay stops working. Leave this off if your car has it.' },
+  sshbringback: { from: 8, text: 'Replaces the firewall settings with an older version, wireless CarPlay stops working. Leave this off if your car has it.' },
+  19: { from: 8, text: 'Some cars with factory wireless CarPlay restart while driving with this app installed.' },
+  25: { from: 6, text: 'Restarts v70 and v74 systems over and over. Use the Android Auto that is built into these versions.' }
+}
+
+function tweakWarning (tweak, firmware) {
+  const warning = WARNINGS[tweak]
+  return warning && firmware && firmware.group >= warning.from ? warning.text : ''
+}
 
 /** 'ok', 'untested' (skipped by the car unless allowed) or 'unavailable'. */
 function tweakStatus (tweak, firmware) {
@@ -51,4 +66,4 @@ function tweakStatus (tweak, firmware) {
   return 'ok'
 }
 
-module.exports = { FIRMWARES, fromVersion, byId, tweakStatus, UNTESTED_ON_74 }
+module.exports = { FIRMWARES, fromVersion, byId, tweakStatus, tweakWarning, UNTESTED_ON_74 }

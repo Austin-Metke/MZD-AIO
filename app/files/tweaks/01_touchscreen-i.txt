@@ -16,8 +16,15 @@ fi
 
 # This will stop the MMUI "Global.AtSpeed" signal from reaching the GUI
 # Therefor menu items will never become speed-disabled
-if ! grep -Fq "//\"Global.AtSpeed" /jci/gui/common/js/Common.js
+if grep -Eq "// ?(MZD_TOUCH_WHILE_DRIVING )?.Global.AtSpeed" /jci/gui/common/js/Common.js
 then
+  log_message "===               Global.AtSpeed is already disabled                  ==="
+elif [ $COMPAT_GROUP -eq 8 ]
+then
+  # Write the line exactly like TouchTune, so a TouchTune USB drive recognizes
+  # the file and can repair or remove the change as well
+  sed -i 's|^        "Global.AtSpeed" : |        // MZD_TOUCH_WHILE_DRIVING "Global.AtSpeed" : |' /jci/gui/common/js/Common.js
+else
   sed -i 's/ .Global.AtSpeed/ \/\/"Global.AtSpeed/g' /jci/gui/common/js/Common.js
 fi
 log_message "===             Touchscreen Speed Restriction Disabled                ==="
