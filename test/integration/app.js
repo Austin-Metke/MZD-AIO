@@ -52,7 +52,7 @@ describe('(integration) MZD-AIO-TI', function () {
   })
 
   it('opens the main window with the tweak list', async () => {
-    expect(await page.evaluate(() => document.querySelector('#mzd-title').innerText)).to.include(`v${pjson.version}`)
+    expect(await page.evaluate(() => document.querySelector('#mzd-title').textContent)).to.include(`v${pjson.version}`)
     expect(await page.evaluate(() => document.querySelectorAll('input[id^="IN"]').length)).to.be.above(20)
     expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())).to.equal(true)
     expect(pageErrors).to.deep.equal([])
@@ -153,9 +153,9 @@ describe('(integration) MZD-AIO-TI', function () {
       expect(fs.existsSync(built(LAUNCHER_NAME)), link).to.equal(true)
     }
     await run('#fullrestoreBtn', '#compileRestore button', '.compileRestore .btn-success')
-    await run(`.aio-menu [ng-click="autorestore('usbmods')"]`, '#compileUsbMods')
+    await run('.aio-menu [ng-click="autorestore(\'usbmods\')"]', '#compileUsbMods')
     expect(fs.readFileSync(built('autorun.conf'), 'utf8')).to.include('RUN_AA=0')
-    await run(`.aio-menu [ng-click="autorestore('autorun')"]`, '#compileAutorun', '.confirmAutorunCompile .btn-primary')
+    await run('.aio-menu [ng-click="autorestore(\'autorun\')"]', '#compileAutorun', '.confirmAutorunCompile .btn-primary')
     expect(pageErrors).to.deep.equal([])
   })
 
@@ -182,6 +182,18 @@ describe('(integration) MZD-AIO-TI', function () {
     expect(script.split(tweak)).to.have.lengthOf(2)
     expect(fs.existsSync(built('config', 'blank-album-art-frame', 'jci', 'gui', 'common', 'images', 'no_artwork_icon.png')), 'default blank album art').to.equal(true)
     expect(pageErrors).to.deep.equal([])
+  })
+
+  it('opens the image joiner', async () => {
+    const errors = []
+    const [joiner] = await Promise.all([
+      app.waitForEvent('window'),
+      page.evaluate("ipc.send('open-joiner-window')")
+    ])
+    joiner.on('pageerror', (e) => errors.push(e.message))
+    await joiner.waitForSelector('ng-view :visible')
+    expect(errors).to.deep.equal([])
+    await joiner.close()
   })
 
   it('applies a color scheme from the bundled color-schemes pack', async () => {
