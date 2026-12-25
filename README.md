@@ -1,12 +1,12 @@
-# MZD-AIO-TI 2.8 [![Download](./aio.svg?version=MZD-AIO-TI) ](http://dl.mazdatweaks.win)
+# MZD-AIO-TI 2.9
+
+Download: [Releases](https://github.com/Austin-Metke/MZD-AIO/releases)
 
 ## MZD All In One tweaks Installer
 
 #### Installer and uninstaller for several different system tweaks for Mazda MZD Infotainment System
 
  [How To Install](#how-to-install)
-
-##### App Size ~ 260MB
 
 AIO Rebuilt with [Electron] & [AngularJS][mazdatweaks.com]  
 Included Translator & Photo-Joiner (for background rotator tweak)
@@ -265,25 +265,56 @@ My good friend Siutsch copied files from many different tweaks for his infotainm
 
 This Project has 2 particular aspects, user interface and the custom built installer script: **tweaks.sh** and associated files. @Siutsch and I continue to work together on that aspect to this project to optimize the tweaks.sh script for safety, efficiency, and in the future analysis.
 
-### How to install:  
+### How to install:
 
-###### Download and open the setup file and it will install and start up.
-- Select Desired Tweaks and Press the "Start Compilation" Button.
-- Insert a blank FAT32 USB flash drive to copy files directly to the drive
-- Or copy the contents of "_copy to usb_" (created on your desktop) to the root of a blank USB flash drive.
+You need a USB drive of 8 to 32 GB, formatted as FAT32 with an MBR partition table. You do not need a keyboard in the car.
 
-###### Before Car Installation:
-- unplug any other USB drives from the car except this flash drive.  
-- In general, the SD card can remain in the car during the tweak installations.  
+#### On your computer
 
-#### Installation Into MZD Infotainment System:
-- Plugin USB drive, turn on car and wait for the "==  MZD-AIO-TI ==" window to appear (This may take 2 - 20 minutes so be patient).
-- At that point you will be given the option to continue or abort the installation.
-- Associated messages with pop up during installation (No further user interaction is needed).  
-- The system will be restarted automatically.
-- Remove the USB drive after restart.
-- Tweaks will be applied upon reboot.
+| System | Download | First start |
+| --- | --- | --- |
+| Windows 10 or newer | `MZD-AIO-TI-Setup-….exe` | The app is not signed. If SmartScreen stops it: **More info > Run anyway** |
+| macOS | `MZD-AIO-TI-…-mac-arm64.dmg` (Apple silicon) or `…-x64.dmg` (Intel) | The app is not notarized. Open it once, then allow it in **System Settings > Privacy & Security > Open Anyway** |
+| Linux | `.AppImage` or `.deb` | AppImage: make the file executable first |
 
+1. **Your car:** choose the firmware (in the car: Settings > System > About > Version Information).
+2. **Tweaks:** choose what to install or uninstall.
+3. **Options:** set up the tweaks you chose.
+4. **Build:** the app builds the files, copies them to the USB drive, checks the copy and ejects the drive.
+
+#### In the car
+
+1. Turn the ignition on and wait until the normal Mazda screen is shown.
+2. Remove other USB drives. Plug this one straight into a USB port, without a hub.
+3. Answer the question on the screen by touch or with the commander knob.
+4. Leave the drive in until the system has restarted by itself, then take it out.
+
+### Firmware
+
+| Firmware | How the installation starts |
+| --- | --- |
+| 55 to 59.00.4xx | By itself |
+| 59.00.502 to 70 | With the launcher on the drive. **Not confirmed.** If no question appears, you need a [serial connection](https://mazdatweaks.com) |
+| 74.00.324 | With the launcher on the drive |
+| 74.00.331 and newer | With the launcher. **Not confirmed**, and there is no public firmware file to repair the system |
+
+- The launcher uses the method of [TouchTune](https://github.com/Miatafy/TouchTune) by Miatafy (GPL-3.0-or-later).
+- On v74 the tweaks change single lines of the files Mazda ships instead of replacing the files. Changes AIO does not recognise are left alone.
+- The Android Auto app, WiFi, SSH and a few other tweaks have not been tested on v74. The app marks them, and the car skips them unless you allow untested tweaks. The Android Auto app never installs on v70 and v74, where owners report endless restarts.
+- Uninstall all tweaks before you update the firmware.
+- **The v74 changes were tested against copies of the system files on a computer, not in a car.** Reports from owners are welcome.
+
+### Build it yourself
+
+Needs [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+npm start            # run the app
+npm run unit         # unit tests
+npm run integration  # tests with the real app (Linux without a display: xvfb-run -a npm run integration)
+npm run build        # installers for the system you are on, in releases/
+```
 
 ##### The following tweaks are checked for compatibility:
 
