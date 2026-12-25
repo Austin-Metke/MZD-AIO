@@ -288,6 +288,7 @@ function buildTweak (user) {
   }
   if (user.options.includes(107)) {
     addTweak('07_shorterdelay-u.txt')
+    addTweak('07_listbeep-u.txt')
   }
   if (user.options.includes(108)) {
     addTweak('08_sysbeep-u.txt')
