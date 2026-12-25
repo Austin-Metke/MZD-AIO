@@ -38,7 +38,7 @@ Compared with the original 2.8.6:
 - **A new app.** Four steps lead from your firmware to a finished USB drive, with search, dark mode and instructions for the car. The app checks the drive, copies the files, verifies them and ejects the drive.
 - **USB Mod Installer.** One USB drive for wireless Android Auto, SSH over an Ethernet adapter and other mods.
 - **Up-to-date foundations.** Electron 6 was replaced with Electron 44, unused and outdated parts were removed, and the color schemes are included instead of downloaded.
-- **Automatic tests.** Every change is tested and built on Windows and Linux. The macOS build is set up too.
+- **Automatic tests.** Every change is tested and built on Windows, macOS and Linux. On macOS the tests run the Intel app, not the Apple silicon one.
 
 **This version is a beta.** The tweaks were tested on a copy of the real 74.00.324A system on a computer, not in a car.
 
