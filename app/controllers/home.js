@@ -88,11 +88,26 @@
 
       $scope.user.autorun = {
         installer: false,
+        usbmods: false,
         id7recovery: false,
         autoWIFI: false,
         autoADB: false,
         dryrun: false,
         serial: false
+      }
+      // Unified USB Mod Installer selections (cmu-autorun sdcard master-run)
+      $scope.user.usbmods = {
+        aa: false, // wireless Android Auto headunit app
+        aaWifi: false, // Wi-Fi (wireless) transport
+        aaCarGPS: false, // disable car GPS, use phone GPS only
+        aaRevGPS: false, // reverse the compass heading
+        sshEth: false, // Ethernet SSH (wired, port 24000)
+        sshWifi: false, // Wi-Fi AP SSH (port 7777)
+        wifiAP: false, // Wi-Fi AP toggle
+        adb: false, // SSH over USB via ADB
+        screenshots: false,
+        memlog: false,
+        dryrun: true // confirm autorun is working
       }
       $scope.user.mzdmeter = {
         show: false,
@@ -575,6 +590,16 @@
         $scope.user.restore.full = win === 'restore'
         $scope.user.autorun.serial = win === 'serial'
         $scope.user.autorun.installer = (win === 'autorun' || win === 'serial')
+        $scope.user.autorun.usbmods = win === 'usbmods'
+      }
+      // Toggle the modern "USB Mod Installer" selector on/off
+      $scope.usbModInstaller = function (on) {
+        $scope.user.autorun.usbmods = on
+        if (on) {
+          $scope.user.autorun.installer = false
+          $scope.user.autorun.serial = false
+          $scope.user.restore.full = false
+        }
       }
 
       $scope.instAll = function () {
@@ -750,6 +775,21 @@
         })
         autoPrompt.on('shown.bs.modal', function () { $('.bootbox-input[value=serial]').prop('checked', $scope.user.autorun.serial) })
       }
+      $scope.startUsbModCompile = function () {
+        bootbox.hideAll()
+        closeHelpDrop()
+        ipc.send('focus-main-window')
+        var m = $scope.user.usbmods
+        var any = m.aa || m.sshEth || m.sshWifi || m.wifiAP || m.adb || m.screenshots || m.memlog || m.dryrun
+        if (!any) {
+          bootbox.alert({
+            title: '<center>Select at least one mod</center>',
+            message: '<center>Tick the mods you want on the USB first.</center>'
+          })
+          return
+        }
+        $scope.compileTweaks()
+      }
       $scope.startCompile = function () {
         bootbox.hideAll()
         closeHelpDrop()
@@ -858,7 +898,7 @@
           $scope.saveSpeedoOps()
         }
         lastView.set($scope.user)
-        $('#compileButton, #compileAutorun, .btn-group, .btn-group~*, .checkAutorun, .handle').hide()
+        $('#compileButton, #compileAutorun, #compileUsbMods, .btn-group, .btn-group~*, .checkAutorun, .handle').hide()
         try {
           buildTweakFile($scope.user)
         } catch (e) {

@@ -1,5 +1,24 @@
 # MZD-AIO-TI 2.x.x CHANGELOG  [![Download](https://api.bintray.com/packages/trevelopment/MZD-AIO-TI/AIO/images/download.svg?version=MZD-AIO-TI)](http://dl.mazdatweaks.win)
 ##### FOR [AIO v1.x.x CHANGELOG](https://github.com/Siutsch/AIO---All-in-one-tweaks/blob/master/CHANGELOG.md) or visit [MazdaTweaks.com]
+
+### Fork changes
+
+#### USB Mod Installer *(new)*
+- A single USB now carries the mods you tick. New modern, card-based feature
+  selector (**USB Mod Installer** in the compile menu) with toggle switches and
+  grouped sub-options.
+- **Wireless Android Auto** runs through this one USB with its full option set
+  — Wi-Fi (wireless) transport, Disable car GPS, and Reverse compass — driven
+  from `autorun.conf`.
+- **Ethernet SSH** *(new)* — wired SSH over a USB-Ethernet dongle (static
+  `192.168.42.1`, port `24000`), alongside the existing Wi-Fi AP SSH, ADB SSH,
+  Wi-Fi AP toggle, screenshots, memory logging and dry-run modules.
+
+#### Firmware
+- **v74.00.324A (NA)** is now recognised as the latest supported Gen-6 firmware.
+  v74 rides the proven v70 tweak paths; the v70-only backup-migration routines
+  are gated on the detected firmware so they never run on v74.
+
 ### v2.8.3
 
 #### AIO Tweaks App v0.9
