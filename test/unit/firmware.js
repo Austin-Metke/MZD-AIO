@@ -27,8 +27,8 @@ describe('(unit) firmware', () => {
   it('knows which tweaks a firmware skips', () => {
     const v74 = fromVersion('74.00.324A')
     const v70 = fromVersion('70.00.100A')
-    expect([6, 9, 15, 26, 10, 'wifi'].map((id) => tweakStatus(id, v74))).to.deep.equal(['ok', 'ok', 'untested', 'unavailable', 'unavailable', 'untested'])
-    expect([15, 26, 'wifi'].map((id) => tweakStatus(id, v70))).to.deep.equal(['ok', 'unavailable', 'ok'])
+    expect([6, 9, 24, 26, 10, 'wifi'].map((id) => tweakStatus(id, v74))).to.deep.equal(['ok', 'ok', 'untested', 'unavailable', 'unavailable', 'untested'])
+    expect([24, 26, 'wifi'].map((id) => tweakStatus(id, v70))).to.deep.equal(['ok', 'unavailable', 'ok'])
     expect(tweakStatus(10, fromVersion('59.00.502A'))).to.equal('ok')
     expect(tweakStatus(26, fromVersion('59.00.502A'))).to.equal('unavailable')
     expect(tweakStatus(26, null)).to.equal('ok')

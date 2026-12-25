@@ -4,8 +4,13 @@ show_message "BIGGER ALBUM ART ..."
 log_message "========*********      INSTALL BIGGER ALBUM ART ...      *********======="
 
 # Copy Images
-cp -a ${MYDIR}/config/bigger-album-art/jci/gui/common/controls/InCall2/images/NowPlayingImageFrame.png /jci/gui/common/controls/InCall2/images
-cp -a ${MYDIR}/config/bigger-album-art/jci/gui/common/controls/NowPlaying4/images/NowPlayingImageFrame.png /jci/gui/common/controls/NowPlaying4/images
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_swap albumart "${MYDIR}/config/bigger-album-art"
+else
+  cp -a ${MYDIR}/config/bigger-album-art/jci/gui/common/controls/InCall2/images/NowPlayingImageFrame.png /jci/gui/common/controls/InCall2/images
+  cp -a ${MYDIR}/config/bigger-album-art/jci/gui/common/controls/NowPlaying4/images/NowPlayingImageFrame.png /jci/gui/common/controls/NowPlaying4/images
+fi
 
 # Remove Existing CSS
 remove_aio_css /jci/gui/common/controls/NowPlaying4/css/NowPlaying4Ctrl.css BIGGERALBM

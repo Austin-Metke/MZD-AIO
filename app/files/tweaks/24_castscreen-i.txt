@@ -3,11 +3,11 @@ backup_org /jci/scripts/jci-fw.sh
 space_check
 show_message "INSTALL CASTSCREEN-RECEIVER ..."
 log_message "=====**************  INSTALL CASTSCREEN-RECEIVER ...   *************====="
+rm -f /jci/scripts/adb
 cp -a ${MYDIR}/config/castscreen-receiver/*.sh /jci/scripts
 cp -a ${MYDIR}/config/castscreen-receiver/cs_receiver_arm /jci/scripts
 cp -a ${MYDIR}/config/castscreen-receiver/adb /jci/scripts
 rm -f /jci/scripts/cs_receiver_conn_arm
-rm -f /jci/scripts/adb
 rm -f /jci/scripts/castscreen-1.0.apk
 rm -f /jci/scripts/castscreen-1.0.1.apk
 log_message "===        Copied castscreen-receiver files to /jci/scripts/          ==="

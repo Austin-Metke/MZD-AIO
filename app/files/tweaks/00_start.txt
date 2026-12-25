@@ -452,6 +452,7 @@ addon_common()
 }
 info_log()
 {
+  mkdir -p "${MYDIR}/bakups"
   INFOLOG="${MYDIR}/bakups/info.log"
   rm -f $INFOLOG
   show_version.sh > $INFOLOG

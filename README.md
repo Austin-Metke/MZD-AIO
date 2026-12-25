@@ -300,9 +300,10 @@ You need a USB drive of 8 to 32 GB, formatted as FAT32 with an MBR partition tab
 
 - The launcher uses the method of [TouchTune](https://github.com/Miatafy/TouchTune) by Miatafy (GPL-3.0-or-later).
 - On v74 the tweaks change single lines of the files Mazda ships instead of replacing the files. Changes AIO does not recognise are left alone.
-- The Android Auto app, WiFi, SSH and a few other tweaks have not been tested on v74. The app marks them, and the car skips them unless you allow untested tweaks. The Android Auto app never installs on v70 and v74, where owners report endless restarts.
+- Pictures and colours: the car keeps its own files on the first installation and gets them back when you uninstall.
+- WiFi, SSH, CastScreen, the AIO app, MZD Meter and CASDK have not been tested on v74. The app marks them, and the car skips them unless you allow untested tweaks. The Android Auto app never installs on v70 and v74, where owners report endless restarts.
 - Uninstall all tweaks before you update the firmware.
-- **The v74 changes were tested against copies of the system files on a computer, not in a car.** Reports from owners are welcome.
+- **The v74 tweaks were installed and uninstalled on a copy of the real 74.00.324A system on a computer, not in a car.** That shows the right files change and come back, not how the screens look or behave. The way the launcher starts was confirmed in a car with 74.00.324A. Reports from owners are welcome.
 
 ### Build it yourself
 
