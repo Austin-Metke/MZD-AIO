@@ -37,6 +37,8 @@ restore_full()
   fi
 }
 [ $COMPAT_GROUP -eq 6 ] && v70_integrity_check
+# v74: take the changes out of the system files, this also works without backups
+[ $COMPAT_GROUP -eq 8 ] && v74_remove_all
 log_message "*************************************************************************"
 log_message "********************* BEGIN FULL SYSTEM RESTORE *************************"
 log_message "*************************************************************************"

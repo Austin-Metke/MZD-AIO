@@ -1,3 +1,11 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  show_message "RESTORE ORDER OF AUDIO SOURCE LIST TO ORIGINAL ..."
+  log_message "========*******  UNINSTALL ORDER OF AUDIO SOURCE LIST ... *******========"
+  v74_systemapp_ready
+  v74_remove_lines ${SYSAPP_JS} audio || log_message "===            No audio order changes found in systemApp.js            ==="
+  rm -f /jci/gui/apps/system/js/systemApp.js.audio
+else
 # restore order of the audio source list
 show_message "RESTORE ORDER OF AUDIO SOURCE LIST TO ORIGINAL ..."
 log_message "========*******  UNINSTALL ORDER OF AUDIO SOURCE LIST ... *******========"
@@ -41,3 +49,4 @@ rm -f /jci/gui/apps/system/js/systemApp.js.audio
 log_message "===         Removed /jci/gui/apps/system/js/systemApp.js.audio        ==="
 log_message "========******** END UNINSTALLATION OF AUDIO SOURCE LIST ********========"
 log_message " "
+fi

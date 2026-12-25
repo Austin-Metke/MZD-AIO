@@ -1,3 +1,9 @@
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  show_message "REMOVE MAIN-MENU-LOOP  ..."
+  log_message "=========************* UNINSTALL MAIN-MENU-LOOP ... ************========="
+  v74_mainloop_remove || v74_undo_copy ${MAINMENU_JS} mainloop
+else
 # remove main menu loop
 show_message "REMOVE MAIN-MENU-LOOP  ..."
 log_message "=========************* UNINSTALL MAIN-MENU-LOOP ... ************========="
@@ -10,3 +16,4 @@ fi
 
 log_message "======*********** END UNINSTALLATION OF MAIN-MENU-LOOP ***********======="
 log_message " "
+fi
