@@ -49,6 +49,14 @@ show_message()
         /jci/tools/jci-dialog --info --title="MESSAGE" --text="$*" --no-cancel &
 }
 
+# Owners report that this app restarts v70 and v74 over and over
+FW_MAJOR=$(grep "^JCI_SW_VER=" /jci/version.ini | sed 's/^.*_\([^_]*\)\"$/\1/' | cut -d '.' -f 1)
+if [ "${FW_MAJOR:-0}" -ge 70 ] 2>/dev/null; then
+  log_message "Android Auto headunit app does not work on v${FW_MAJOR}, not started"
+  show_message "THE ANDROID AUTO HEADUNIT APP DOES NOT WORK ON v${FW_MAJOR}\nIT WAS NOT STARTED"
+  exit 0
+fi
+
 mount -o rw,remount ${MYDIR}
 mkdir -p ${ROOT}
 cp -a ${MYDIR}/* ${ROOT}

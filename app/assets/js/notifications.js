@@ -1,40 +1,18 @@
 /* jshint esversion:6, -W117 */
-// Display a notification message when a new version is ready for install
-var dll = null
-ipc.on('update-not available', (event) => {
-  setTimeout(function () {
-    $('#update-available a').addClass('w3-hide')
-  }, 2000)
-})
-ipc.on('update-available-alert', (event) => {
-  $('#update-available, #update-available a').removeClass('w3-hide')
-  var updots = 0
-  dll = setInterval(function () {
-    if (updots !== 5) {
-      $('#update-available a').append('.')
-      updots++
-    } else {
-      $('#update-available').html('<a>Update Downloading.</a>')
-      updots = 0
-    }
-  }, 2000)
-})
-ipc.on('update-err', (event) => {
-  clearInterval(dll)
-  dll = null
-  $('#update-available').html('<a onclick="shell.openExternal(\'https://github.com/Trevelopment/MZD-AIO/releases\')" class="link">ERROR: CLICK HERE FOR UPDATE.</a>')
-  snackbarstay(`<a onclick="shell.openExternal(\'https://github.com/Trevelopment/MZD-AIO/releases\')" class="link">UPDATE ERROR: CLICK HERE TO DOWNLOAD THE LATEST UPDATE.</a>`)
-})
-ipc.on('update-downloaded', (event) => {
-  snackbarstay(`<span id="restart">An Update Is Available:  <a href="" class="w3-btn w3-deep-purple w3-hover-light-blue">UPDATE</a></span>`)
-  $('#update-available').text('Update Available')
-  setTimeout(function () { document.getElementById('update-ready').className = '' }, 7500)
-  // showNotification('Update', 'An updated application package will be installed on next restart, <a id="restart" href="">click here to update now</a>.', 30, function () { ipc.send('update-and-restart') })
-  document.getElementById('restart').addEventListener('click', (e) => {
-    e.preventDefault()
-    ipc.send('update-and-restart')
-  })
-})
+// Update messages from lib/auto-update
+function showUpdate (text, onclick) {
+  const item = document.getElementById('update-available')
+  item.hidden = !text
+  item.firstElementChild.textContent = text
+  item.firstElementChild.onclick = (event) => {
+    event.preventDefault()
+    onclick()
+  }
+}
+ipc.on('update-not-available', () => showUpdate(''))
+ipc.on('update-available-alert', () => showUpdate('Downloading an update…', () => externalLink('releases')))
+ipc.on('update-err', () => showUpdate('Update failed, download it here', () => externalLink('releases')))
+ipc.on('update-downloaded', () => showUpdate('Restart to update', () => ipc.send('update-and-restart')))
 ipc.on('dl-progress', (event, megaBytes, fileName, totalSize) => {
   if ((megaBytes / totalSize) < 1) {
     if ($('#progress').length) {

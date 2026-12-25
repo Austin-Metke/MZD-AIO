@@ -47,7 +47,9 @@
         lang: lang,
         options: [],
         menu: [9],
-        mainOps: [0, 4, 7],
+        mainOps: [7],
+        firmware: persistantData.get('firmware', '74'),
+        allowUntested: false,
         disclaimOps: 0,
         fuelOps: 0,
         colors: 1,
@@ -61,7 +63,6 @@
         keepSpeedRestrict: false,
         enableDVD: false,
         listbeep: false,
-        advancedOps: false,
         dataDump: false,
         aaBetaVer: false,
         aaWifi: false,
@@ -71,9 +72,7 @@
         runsh: false,
         screenOffBoot: false,
         gracenoteText: 'Powered By Gracenote®',
-        altLayout: settings.get('altLayout', false),
         darkMode: settings.get('darkMode', false),
-        flipOption: settings.get('flipOption', ''),
         transMsg: settings.get('transMsg', false),
         copydir: persistantData.get('copyFolderLocation'),
         spdValues: speedoSave.get('spdValues', spdValues),
@@ -418,6 +417,10 @@
         $scope.reset_entertainmentItems()
       }
 
+      addWizard($scope, $location)
+      if (persistantData.has('FW')) $scope.setDetected(persistantData.get('FW'))
+      $scope.firmwareChanged()
+
       $scope.$on('$routeChangeSuccess', () => {
         $scope.getLanguage()
         if ($location.path().includes('translate')) {
@@ -437,7 +440,6 @@
             $('#thumbs').disableSelection()
           })
         } else {
-          $scope.getScript('assets/js/tour.js')
           $scope.getScript('assets/vendor/featherlight.min.js')
           // Handy litle jQuery script for Inner Help Menu Togglers
           $(function () {
@@ -460,40 +462,18 @@
               $(this).fadeOut(500)
               $('#ctxt-title').fadeIn(500)
             })
-            $('#background').on('click', updateBgModal)
             $('[data-toggle="tooltip"]').tooltip({ html: true, sanitize: false, delay: { show: 1200, hide: 200 } })
             $('[data-toggle="popover"]').popover({ html: true, sanitize: false })
             $('.imgframe').mousewheel(function (event, delta) {
               this.scrollLeft -= (delta * 400)
               event.preventDefault()
             })
-            $('.twkfltr input').on('focus', function () {
-              if (window.innerWidth > 1000 && window.innerWidth < 1300) {
-                $('#compileButton').addClass('left')
-              }
-            })
-            $('.twkfltr input').on('blur', function () {
-              $('#compileButton').removeClass('left')
-            })
             startTime()
           })
         }
-        if (persistantData.get('visits') > 10) {
-          $scope.user.mainOps = [7]
-        }
-        if (persistantData.get('menuLock')) {
-          $('body, .hideNav, .w3-overlay').addClass('showNav')
-        }
-        if (persistantData.has('FW')) {
-          ipc.emit('aio-info')
-        }
       })
       $(function () {
-        if ($scope.user.darkMode) {
-          $('html, body, #sidePanel').addClass('w3-black')
-        } else {
-          $('html, body, #sidePanel').removeClass('w3-black')
-        }
+        $scope.applyTheme()
         $scope.user.classicSpeed = $filter('orderBy')($scope.user.classicSpeed, 'pos')
       })
       $scope.miniSpeedo = function () {
@@ -528,14 +508,12 @@
           closeHelpDrop()
         }
       }
-      $scope.miniSave = function () {
-        settings.set(`darkMode`, $scope.user.darkMode)
-        settings.set(`flipOption`, $scope.user.flipOption)
-        bootbox.alert({
-          message: 'Saved!',
-          size: 'small'
-        })
-        closeHelpDrop()
+      // Selections saved by older versions have no firmware
+      function useSaved (saved) {
+        const { firmware, darkMode } = $scope.user
+        $scope.user = Object.assign({}, $scope.user, saved, { firmware: saved.firmware || firmware, darkMode })
+        $scope.autorestore('home')
+        $scope.firmwareChanged()
       }
       $scope.loadOps = function () {
         if ($location.path().includes('translate')) {
@@ -545,7 +523,7 @@
             settings.set($scope.user)
             settings.delete('reset')
           }
-          $scope.user = settings.store
+          useSaved(settings.store)
           closeHelpDrop()
           setTimeout(function () {
             snackbar('Options Loaded!')
@@ -558,7 +536,7 @@
         if (lastView.size === 0) {
           lastView.set($scope.user)
         }
-        $scope.user = lastView.store
+        useSaved(lastView.store)
         closeHelpDrop()
         setTimeout(function () {
           snackbar('Loaded Last Compiled Options!')
@@ -566,6 +544,10 @@
         }, 500)
         updateBgModal()
       }
+      ipc.on('aio-info', () => {
+        $scope.setDetected(persistantData.get('FW'))
+        $scope.$applyAsync()
+      })
       ipc.on('custom-theme', (event, theme) => {
         $scope.user.customTheme = theme
         $scope.$apply()
@@ -579,14 +561,16 @@
       ipc.on('load-last', () => {
         $scope.loadLast()
       })
-      ipc.on('rmCpDir', (op) => {
+      ipc.on('rmCpDir', (event, op) => {
         $scope.rmCpDir = op
       })
-      ipc.on('set-copy-loc', (loc) => {
+      ipc.on('set-copy-loc', (event, loc) => {
         $scope.user.copydir = loc
         snackbar(`Save _copy_to_usb folder to ${persistantData.get('copyFolderLocation')}`, 3)
       })
+      // Which screen is shown: home, restore, autorun, serial, usbmods or CASDK
       $scope.autorestore = function (win) {
+        $scope.user.casdk = { inst: false, uninst: false, region: 'na' }
         $scope.user.restore.full = win === 'restore'
         $scope.user.autorun.serial = win === 'serial'
         $scope.user.autorun.installer = (win === 'autorun' || win === 'serial')
@@ -602,25 +586,6 @@
         }
       }
 
-      $scope.instAll = function () {
-        $scope.user.mainOps = [0, 2, 3, 4, 5, 7, 8, 9]
-        $scope.user.options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 22, 26]
-        $scope.user.colors = 8
-        $scope.user.speedoOps.lang.id = 0
-        $scope.user.speedoOps.xph.id = 10
-        $scope.user.speedoOps.sml.id = 20
-        $scope.user.speedoOps.bg.id = 30
-        $scope.user.speedoOps.opac = 0
-        $scope.user.uistyle.shadow = true
-        $scope.user.uistyle.minicoins = true
-        $scope.user.uistyle.ellipse = true
-        $scope.user.uistyle.main3d = true
-        $scope.user.uistyle.nobtnbg = true
-        $scope.user.uistyle.nonpbg = true
-        $scope.user.listbeep = true
-        $scope.user.statusbar.d2sbinst = true
-        updateBgModal()
-      }
       $scope.uncheckAll = function () {
         $scope.user.options = []
         $scope.user.mainOps = [7]
@@ -641,21 +606,6 @@
         $scope.user.listbeep = false
         $scope.user.statusbar.d2sbinst = false
         $scope.reset_allSpd()
-      }
-      $scope.uninstAll = function () {
-        /* $scope.user.options.splice(0, $scope.user.options.length)
-        $scope.user.options.push(1) */
-        $scope.user.options = $scope.options.map(function (item) { if (Number(item.id) !== 21) { return Number(item.id) + 100 } })
-        $scope.user.mainOps = [0, 2, 3, 5, 7, 8, 9, 106, 110]
-        // $scope.user.mainOps = $scope.mainOps.map(function (item) { if (Number(item.id)==1||Number(item.id)==3) {return Number(item.id)}})
-        $scope.user.colors = 0
-        $scope.user.uistyle.uninst = true
-        $scope.user.uistyle.uninstmain = true
-        $('#defaultBgBtn').click()
-      }
-      $scope.startTour = function () {
-        closeHelpDrop()
-        startTour($scope.tourMsgs)
       }
       $scope.randomColorGenerator = function () {
         return '#' + '0123456789abcdef'.split('').map(function (v, i, a) { return i > 5 ? null : a[Math.floor(Math.random() * 16)] }).join('')
@@ -717,10 +667,6 @@
           },
           callback: function (result) {
             if (result) {
-              setTimeout(function () {
-                $('.bootbox.modal').animate({ 'top': '+=20', 'opacity': '1' }, 10000)
-              }, 3000)
-              $('#compileRestore').hide()
               $scope.compileTweaks()
             }
           }
@@ -769,7 +715,6 @@
             $scope.user.autorun.dryrun = results.includes('dryrun')
             $scope.user.autorun.serial = results.includes('serial')
             $scope.user.autorun.id7recovery = (results.includes('id7') || results.includes('serial'))
-            $('#confirmAutorunCompile').hide()
             $scope.compileTweaks()
           }
         })
@@ -800,15 +745,15 @@
           })
           return
         }
-        if ($scope.user.options.length === 0 && $scope.user.mainOps.length <= 1) {
-          bootbox.alert({
-            title: '<center>Select tweaks before starting the compilation</center>',
-            message: '<center>Try choosing some tweaks first!</center>'
-          })
+        if (!$scope.selected().length) {
+          $scope.goStep(2)
           return
         }
-        // check for downloaded files
-        var spfiles = fs.existsSync(`${app.getPath('userData')}/speedcam-patch/`)
+        if ($scope.user.mainOps.includes(2) && !fs.existsSync(getBackground)) {
+          $scope.goStep(3)
+          bootbox.alert({ title: 'No background image chosen', message: 'Choose an image under Background Image, or leave the background out.' })
+          return
+        }
         if ($scope.user.mainOps.includes(3)) {
           if (!fs.existsSync(colordir)) {
             bootbox.alert({
@@ -818,79 +763,7 @@
             return
           }
         }
-        if ($scope.user.options.includes(23)) {
-          $('#refreshBtn').click() // Speedcam Patch has been removed
-          return
-        }
-        $scope.ConfirmCompile()
-      }
-      $scope.ConfirmCompile = function () {
-        var msg = `<div id="tweak-install-list" style='font-size:12px;text-align:center;'><ul style="list-style:none;">`
-        if ($scope.user.mainOps.includes(4)) { msg += `<li style='width:100%'>****** ${$scope.mainOps.sshbringback.label} ******</li>` }
-        if ($scope.user.mainOps.includes(1)) { msg += `<li>****** ${$scope.mainOps.backup.label} ******</li>` }
-        if ($scope.user.mainOps.includes(0)) { msg += `<li>****** ${$scope.mainOps.wifi.label} ******</li>` }
-        if ($scope.user.mainOps.includes(2)) { msg += `<li>****** ${$scope.mainOps.background.label} ******</li>` }
-        if ($scope.user.mainOps.includes(6)) { msg += `<li>****** ${$scope.mainOps.backgroundrotator.label} ******</li>` }
-        if ($scope.user.mainOps.includes(10)) { msg += `<li>****** ${$scope.mainOps.offscreenbg.label} ******</li>` }
-        if ($scope.user.mainOps.includes(3)) { msg += `<li>****** ${$scope.mainOps.colors.label} ******</li>` }
-        if ($scope.user.mainOps.includes(8)) { msg += `<li>****** ${$scope.mainOps.mainmenu.label} ******</li>` }
-        if ($scope.user.mainOps.includes(9)) { msg += `<li>****** ${$scope.mainOps.uistyle.label} ******</li>` }
-        if ($scope.user.mainOps.includes(5)) { msg += `<li>****** ${$scope.mainOps.sdcid.label} ******</li>` }
-        if ($scope.user.mainOps.includes(110)) { msg += `<li>****** ${$scope.menu.uninstall.label} ${$scope.mainOps.offscreenbg.label} ******</li>` }
-        if ($scope.user.mainOps.includes(106)) { msg += `<li>****** ${$scope.menu.uninstall.label} ${$scope.mainOps.backgroundrotator.label} ******</li>` }
-        msg += $scope.options.map(function (item) { if ($scope.user.options.includes(Number(item.id))) { return `<li class='inst-list'>${item.INST}</li>` } })
-        msg += $scope.options.map(function (item) { if ($scope.user.options.includes(Number(item.id) + 100)) { return `<li class='uninst-list'>${item.DEINST}</li>` } })
-        msg += '</ul></div>'
-        msg = msg.split(`,`).join(``)
-        var compileTweaksDialog = bootbox.confirm({
-          title: `<center><h3 class="tweak-inst-title">*************** ${$scope.menu.tweakstoinstall.label}: ***************</h3></center>`,
-          message: msg,
-          className: 'confirmCompile',
-          buttons: {
-            confirm: {
-              label: 'Start',
-              className: 'btn-success'
-            },
-            cancel: {
-              label: 'Cancel',
-              className: 'btn-danger'
-            }
-          },
-          callback: function (result) {
-            if (result) {
-              $('button.btn.btn-success').prop('disabled', true)
-              if ($scope.user.mainOps.includes(2)) {
-                updateBgModal()
-                $('#imgframe').click()
-              }
-              if ($scope.user.mainOps.includes(6)) {
-                $('#slideShowBtn').click()
-                $('#imgmodal').addClass('slideshow')
-              }
-              setTimeout(() => {
-                $('.bootbox.modal').animate({ 'top': '+=100', 'opacity': '.85' }, 5000)
-              }, 3000)
-              setTimeout(() => {
-                introJs().setOption('hintButtonLabel', 'COOL!')
-                introJs().addHints()
-              }, 2400)
-              setTimeout(function () {
-                introJs().hideHints()
-              }, 4000)
-              removePath(`${tmpdir}`, (err) => {
-                if (err) {
-                  let m = `Error occured while deleting old '_copy_to_usb' folder: ${err}\n Try closing all other running programs and folders before compiling.`
-                  aioLog(m, m)
-                  return
-                }
-                $scope.compileTweaks()
-              })
-            }
-          }
-        })
-        compileTweaksDialog.on('shown.bs.modal', function () {
-          $('.btn-success').focus()
-        })
+        $scope.compileTweaks()
       }
 
       $scope.compileTweaks = function () {
@@ -898,7 +771,6 @@
           $scope.saveSpeedoOps()
         }
         lastView.set($scope.user)
-        $('#compileButton, #compileAutorun, #compileUsbMods, .btn-group, .btn-group~*, .checkAutorun, .handle').hide()
         try {
           buildTweakFile($scope.user)
         } catch (e) {
