@@ -3,13 +3,14 @@ log_message "======***********    UNINSTALL BACKGROUND ROTATOR ...    **********
 
 # one line uninstall
 sed -i "/.. MZD-AIO-TI CSS ../,/.. END AIO CSS ../d" /jci/gui/common/css/common.css
+[ $COMPAT_GROUP -eq 8 ] && v74_put_back background
 log_message "===            Removed MZD-AIO-TI Custom CSS in common.css            ==="
 
 # Check for leftover code from old bg rotator, if not found moves on.
 if grep -Fq "animation: slide .* infinite" /jci/gui/common/css/common.css
 then
 	log_message "===             Leftover code found Restoring common.css              ==="
-	if ! (restore_org /jci/gui/common/css/common.css)
+	if ! (restore_org /jci/gui/common/css/common.css) && [ $COMPAT_GROUP -ne 8 ]
 	then
 		cp -a "${MYDIR}/config_org/BackgroundRotator/jci/gui/common/css/common.css" /jci/gui/common/css
 		log_message "===    No backup available. Restored common.css from USB Fallback     ==="

@@ -12,7 +12,7 @@
   <tbody class="w3-col">
     <tr class="w3-quarter">
       <td class="">
-        <input id="statusbaruninstall" class="w3-check" style="top:0" type="checkbox" ng-model="user.statusbar.uninst" ng-value="user.statusbar.uninst" />
+        <input id="statusbaruninstall" class="w3-check" type="checkbox" ng-model="user.statusbar.uninst" ng-value="user.statusbar.uninst" />
       </td>
       <td>
         <label for="statusbaruninstall">
@@ -29,7 +29,7 @@
     </tr>
     <tr class="w3-half" ng-hide="user.statusbar.uninst">
       <td>
-        <input id="statusbar{{statusbar.main.id}}" class="w3-check" style="top:0" type="checkbox" name="{{statusbar.main.label}}" ng-model="user.statusbar.main" ng-value="user.statusbar.main" />
+        <input id="statusbar{{statusbar.main.id}}" class="w3-check" type="checkbox" name="{{statusbar.main.label}}" ng-model="user.statusbar.main" ng-value="user.statusbar.main" />
       </td>
       <td>
         <label for="statusbar{{statusbar.main.id}}">
@@ -37,7 +37,7 @@
         </label>
       </td>
     </tr>
-    <tr class="w3-half extraUIRange" ng-hide="user.statusbar.uninst" style="background-color:rgba(0,0,0,{{user.statusbar.opacity}});color:rgb({{200*user.statusbar.opacity}},{{200*user.statusbar.opacity}},{{200*user.statusbar.opacity}});">
+    <tr class="w3-half extraUIRange" ng-hide="user.statusbar.uninst">
       <td class="">
         <strong style="">{{statusbar.opacity.label}}: {{user.statusbar.opacity}}</strong>
       </td>
@@ -96,7 +96,7 @@
         <label id="label-{{statusbar.d2sbinst.id}}" class="w3-validate" for="statusbar{{statusbar.d2sbinst.id}}" value="statusbar.d2sbinst.label" data-toggle="tooltip" data-placement="auto bottom" title="{{user.options[20].toolTip}}">{{statusbar.d2sbinst.label}}</label>
       </td>
       <!--td>
-        <input id="statusbar{{statusbar.d2sbinst.id}}" class="w3-check" style="top:0" type="checkbox" name="{{statusbar.d2sbinst.label}}" ng-model="user.statusbar.d2sbinst" ng-value="user.statusbar.d2sbinst"  ng-disabled="user.statusbar.d2sbuninst"/>
+        <input id="statusbar{{statusbar.d2sbinst.id}}" class="w3-check" type="checkbox" name="{{statusbar.d2sbinst.label}}" ng-model="user.statusbar.d2sbinst" ng-value="user.statusbar.d2sbinst"  ng-disabled="user.statusbar.d2sbuninst"/>
       </td>
       <td>
         <label for="statusbar{{statusbar.d2sbinst.id}}"><strong style="font-size: 12px;">{{statusbar.d2sbinst.label}} </strong> </label>
@@ -104,7 +104,7 @@
     </tr>
     <tr class="w3-half">
       <td class="">
-        <input id="statusbar{{statusbar.d2sbinst.id}}" class="w3-check" style="top:0" type="checkbox" ng-model="user.statusbar.d2sbuninst" ng-value="user.statusbar.d2sbuninst"  ng-disabled="user.statusbar.d2sbinst"/>
+        <input id="statusbar{{statusbar.d2sbinst.id}}" class="w3-check" type="checkbox" ng-model="user.statusbar.d2sbuninst" ng-value="user.statusbar.d2sbuninst"  ng-disabled="user.statusbar.d2sbinst"/>
       </td>
       <td>
         <label for="statusbar{{statusbar.d2sbinst.id}}"><strong style="font-size: 12px;">{{statusbar.d2sbuninst.label}} </strong></label>

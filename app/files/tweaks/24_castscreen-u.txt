@@ -12,6 +12,8 @@ rm -f /jci/scripts/adb
 rm -f /jci/scripts/cs_receiver_arm
 rm -f /jci/scripts/cs_receiver_conn_arm
 rm -f /jci/scripts/mirroring.sh
+[ -L /bin/adb ] && [ ! -e /bin/adb ] && rm -f /bin/adb
+sed -i '/# Allow ScreenCast rule/d; /--dport 53515 /d' /jci/scripts/jci-fw.sh
 rm -f ${STAGE_WIFI}.org2
 sed -i '/Castscreen/d' ${STAGE_WIFI}
 sed -i '/mirroring.sh/d' ${STAGE_WIFI}

@@ -1,5 +1,5 @@
 backup_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/css/FuelConsumptionCtrl.css
-backup_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png
+[ $COMPAT_GROUP -eq 8 ] || backup_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png
 backup_org /jci/gui/apps/ecoenergy/controls/FuelConsumption/js/FuelConsumptionCtrl.js
 # FuelConsumptionTweak
 show_message "INSTALL FUEL CONSUMPTION TWEAK ..."
@@ -7,7 +7,12 @@ log_message "=======************  INSTALL FUEL CONSUMPTION TWEAK ... **********=
 
 cp -a "${MYDIR}/config/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/css/FuelConsumptionCtrl.css" /jci/gui/apps/ecoenergy/controls/FuelConsumption/css/
 log_message "===                   Copied FuelConsumptionCtrl.css                  ==="
-cp -a "${MYDIR}/config/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png" /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/
+if [ $COMPAT_GROUP -eq 8 ]
+then
+  v74_swap_file fuel "${MYDIR}/config/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png" jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png
+else
+  cp -a "${MYDIR}/config/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/images/FuelConsBG.png" /jci/gui/apps/ecoenergy/controls/FuelConsumption/images/
+fi
 log_message "===                        Copied FuelConsBG.png                      ==="
 cp -a "${MYDIR}/config/FuelConsumptionTweak/jci/gui/apps/ecoenergy/controls/FuelConsumption/js/FuelConsumptionCtrl.js" /jci/gui/apps/ecoenergy/controls/FuelConsumption/js/
 log_message "===                    Copied FuelConsumptionCtrl.js                  ==="

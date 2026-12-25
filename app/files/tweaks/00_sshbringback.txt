@@ -25,7 +25,12 @@ then
   cp /jci/scripts/jci-fw.sh ${MYDIR}/config/jci-fw.sh.test
   if grep -Fq 'Disable ICMP services CI-2952' ${MYDIR}/config/jci-fw.sh.test || [ $FORCESSH -eq 1 ]
   then
-    cp -a ${MYDIR}/config/ssh_bringback/jci-fw.sh /jci/scripts
+    if [ $COMPAT_GROUP -eq 8 ]
+    then
+      v74_firewall_ssh
+    else
+      cp -a ${MYDIR}/config/ssh_bringback/jci-fw.sh /jci/scripts
+    fi
     chmod 755 /jci/scripts/jci-fw.sh
     log_message "===                 Fixed firewall settings in jci-fw.sh              ==="
   fi
@@ -33,6 +38,7 @@ then
   then
     cp -a ${MYDIR}/config/ssh_bringback/passwd /tmp
     cp -a ${MYDIR}/config/ssh_bringback/authorized_keys /tmp
+    [ $COMPAT_GROUP -eq 8 ] && backup_org /etc/ssh/sshd_config
     cp -a ${MYDIR}/config/ssh_bringback/sshd_config /etc/ssh
     cp -a ${MYDIR}/config/ssh_bringback/config-update.sh /tmp
     cp -a ${MYDIR}/config/ssh_bringback/mksquashfs /tmp

@@ -2,6 +2,10 @@
 # apply patch to show apps in app List
 if [ $COMPAT_GROUP -gt 2 ] && ! grep -Fq "app.casdkapps" /jci/gui/apps/system/js/systemApp.js
 then
+  if [ $COMPAT_GROUP -eq 8 ]
+  then
+    v74_apps_install || v74_skipped "APPLICATIONS LIST"
+  else
   backup_org /jci/gui/apps/system/js/systemApp.js
   if [ $COMPAT_GROUP -lt 6 ]
   then
@@ -13,5 +17,6 @@ then
     log_message "===        Patched systemApp.js for AIO + CASDK apps for v70          ==="
   else
     log_message "=== FW > v70.00.342 DETECTED VISIT MAZDATWEAKS.COM FOR MORE DETAILS   ==="
+  fi
   fi
 fi
