@@ -275,11 +275,8 @@ function initialize () {
     }
     // Manage automatic updates
     try {
-      if (!process.execPath.includes('electron')) { // match(/[\\\/]electron/)) {
-        require('./lib/auto-update/update.js')({
-          url: (pjson.config.update) ? pjson.config.update.url || false : false,
-          version: app.getVersion()
-        })
+      if (app.isPackaged) {
+        require('./lib/auto-update/update.js')()
         ipc.on('update-downloaded', (autoUpdater) => {
           // Elegant solution: display unobtrusive notification messages
           if (mainWindow) mainWindow.webContents.send('update-downloaded')
