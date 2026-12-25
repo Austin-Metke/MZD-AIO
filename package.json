@@ -142,6 +142,9 @@
       "icon": "build/icons",
       "syncDesktopName": true
     },
+    "deb": {
+      "compression": "gz"
+    },
     "win": {
       "target": [
         {
