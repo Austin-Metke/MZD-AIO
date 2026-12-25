@@ -1,0 +1,58 @@
+name: Test and build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest, app: releases/linux-unpacked/AIO }
+          - { name: macOS, os: macos-latest, app: releases/mac-arm64/MZD-AIO-TI.app/Contents/MacOS/MZD-AIO-TI }
+          - { name: Windows, os: windows-latest, app: releases/win-unpacked/MZD-AIO-TI.exe }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+      - run: npm ci
+      - run: npm run unit
+      - name: Build the installers
+        run: npm run build
+      # The tests build a set of tweaks with the packaged app
+      - name: Test the packaged app
+        if: runner.os != 'Linux'
+        run: npm run integration
+        env:
+          AIO_APP: ${{ matrix.app }}
+      - name: Test the packaged app
+        if: runner.os == 'Linux'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a npm run integration
+        env:
+          AIO_APP: ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MZD-AIO-TI-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            releases/*.exe
+            releases/*.dmg
+            releases/*.zip
+            releases/*.AppImage
+            releases/*.deb
