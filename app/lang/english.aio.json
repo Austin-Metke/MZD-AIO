@@ -42,9 +42,9 @@
   }, {
     "id": 1,
     "title": "Tweaking",
-    "msg": "<h3> All changes happen at your own risk! </h3>\n <b>Please understand that you can damage or brick your infotainment system running these tweaks! </b>\n Anyone who is unsure should leave it alone, ask someone with experience to help or ask in the <a href='' onclick=externalLink('mazda3revolution')>forum</a>.<h5> I am not responsible for damages that may incur from the use.</h5>Having said that, MZD-AIO-TI was built with Safety in mind so any incompatible tweaks will be skipped during installation.<br>USE EXTREME CAUTION IF INSTALLING ON V700.00.352+",
+    "msg": "<h3> All changes happen at your own risk! </h3>\n <b>Please understand that you can damage or brick your infotainment system running these tweaks! </b>\n Anyone who is unsure should leave it alone, ask someone with experience to help or ask in the <a href='' onclick=externalLink('mazda3revolution')>forum</a>.<h5> I am not responsible for damages that may incur from the use.</h5>Having said that, MZD-AIO-TI was built with Safety in mind so any incompatible tweaks will be skipped during installation.<br><b>v74:</b> uninstall all tweaks before you update the firmware. 74.00.331 and newer have no public firmware file to repair the system with.",
     "t2": "Compatible Firmware Versions:",
-    "msg2": "  <H2 style='text-align:center'> **AIO IS COMPATIBLE WITH <br>ALL FW V55, V56, V58, V59 AND UP TO V70.00.352**  \n\n###### Only use with FirmWare Versions >= v55. DO NOT USE with V30/31/33 OR YOU WILL BRICK YOUR SYSTEM IT WILL FOREVER STAY LOOPING THE MAZDA BOOT LOGO!  \n\nTo Be Safe, For now AIO-TI Will Automatically Abort The Installation If No Compatible Firmware Version Is Found.  \n\nTo override this you have to be comfortable editing tweaks.sh directly, find the code that performs the firmware check and disable or add your version to the list of Compatible firmwares.  **Do This At Your Own Risk!**"
+    "msg2": "**AIO works with firmware 55, 56, 58, 59, 70 and 74.**\n\n- **55 to 59.00.4xx:** the car starts the USB drive by itself.\n- **59.00.502 to 70:** the drive has a launcher that starts without a keyboard. This is not confirmed on these versions. If no question appears in the car, a serial connection is needed.\n- **74.00.324:** the launcher starts the installation. Tweaks that were not tested on v74 are skipped.\n- **74.00.331 and newer:** not confirmed.\n\n###### Do not use AIO on firmware older than 55 (30, 31 or 33). It leaves the system in an endless restart.\n\nThe installer stops by itself when it does not know the firmware."
   }, {
     "id": 2,
     "title": "Reverting",
@@ -72,7 +72,7 @@
   }, {
     "id": 6,
     "title": "Help & Settings",
-    "msg": "<h2>Help:</h2> \n<div class='w3-display-topright w3-margin-top'><a href='' id='aio-settings-btn' class='w3-btn' onclick='$(`#helpMenuTop`).toggleClass(`w3-hide`)' data-toggle='tooltip' data-placement='auto' title='MZD-AIO-TI Settings'><span class='icon-tools2'></span></a></div></div><div class='w3-panel'><div class='w3-twothird'>  For instructions on how to generate tweak files:</div><div class='w3-third w3-medium'><a class='w3-btn' ng-click='startTour()' id='tourBtn'><span class='icon-car2'></span> Take The Tour</a></div></div><div class='w3-panel'><div class='w3-twothird'><p>If you encounter an error <br>or a hang up you can:</p><p>Or you can:</p></div><div class='w3-third w3-medium'><a class='w3-btn' onclick='location.reload()'><span class='icon-refresh'></span> Reload App</a><a class='w3-btn' onclick='app.relaunch();app.exit()'><span class='icon-rocket3'></span> Relaunch App</a></div></div><div class='w3-panel'><div class='w3-twothird'><p>Love this app? Donating is a great way to show some love!:</p></div><div class='w3-third w3-medium'><a class='w3-btn' onclick='donate()'><span class='icon-money'></span> Donate</a></div></div><hr>",
+    "msg": "<h2>Help:</h2> \n<div class='w3-panel'><div class='w3-twothird'><p>If you encounter an error <br>or a hang up you can:</p><p>Or you can:</p></div><div class='w3-third w3-medium'><a class='w3-btn' onclick='location.reload()'><span class='icon-refresh'></span> Reload App</a><a class='w3-btn' onclick='app.relaunch();app.exit()'><span class='icon-rocket3'></span> Relaunch App</a></div></div><div class='w3-panel'><div class='w3-twothird'><p>Love this app? Donating is a great way to show some love!:</p></div><div class='w3-third w3-medium'><a class='w3-btn' onclick='donate()'><span class='icon-money'></span> Donate</a></div></div><hr>",
     "t2": "",
     "msg2": ""
   }],
@@ -80,9 +80,9 @@
     "title": "FAQ",
     "msg": "Frequently Asked Questions: ",
     "q1": "Is AIO compatible with my FW version?",
-    "a1": "All compatible FW versions are listed in the 'Tweaking > Compatible Firmware Versions' section to the left in this help panel.  MZD-AIO-TI will read out your FW version at beginning of installation and show if it’s not compatible (or not yet tested) and you will abort the installation at this point, for Safety.",
+    "a1": "See Tweaking > Compatible Firmware Versions in this help. The app only offers tweaks that suit the firmware you choose, and the installer checks the firmware again in the car.",
     "q2": "How long does it take till the installation starts?",
-    "a2": "Typically installation will start within 30 seconds to 2 minutes but it can take up to 10 minutes to begin.",
+    "a2": "Within 3 minutes on firmware 55 to 59.00.4xx. With the launcher (59.00.502 and newer) the question appears shortly after you plug in the drive. Wait until the system has started completely before you plug it in.",
     "q3": "If something goes wrong, how can I help you to help me?",
     "a3": "During installation/uninstallation, a log file is created (AIO log.txt & MZD-AIO-TI info.txt) and some additional files will be copied on the USB drive.  Please make a ZIP file of them (complete root of USB drive) and send that to me or upload it somewhere (e.g. google drive or so) and send me the link.  Or you can download <a href='' onclick='externalLink(`thislink`)'>this tweak</a> that will copy some files from your MZD system to the USB drive and send those.",
     "q4": "Do I have to uninstall a tweak with AIO 1.x before installing it again?",

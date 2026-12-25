@@ -2,8 +2,8 @@
   "name": "MZD-AIO-TI",
   "productName": "MZD All In One Tweaks Installer",
   "description": "An Installer/Uninstaller for Over 50 System Tweaks for the Mazda MZD Infotainment System.",
-  "version": "2.8.6",
-  "homepage": "http://mazdatweaks.com",
+  "version": "2.9.0",
+  "homepage": "https://github.com/Austin-Metke/MZD-AIO",
   "license": "GPL-3.0",
   "main": "main.js",
   "author": {
@@ -34,31 +34,18 @@
     "test": "npm start",
     "unit": "mocha test/unit --recursive",
     "integration": "mocha test/integration --recursive",
-    "coverage": "istanbul cover node_modules/.bin/_mocha -- --recursive",
     "depcheck": "knip --directory app --config ../knip.json --include dependencies,unlisted",
     "lint": "standard",
     "start": "electron ./app",
-    "clean:linux": "rimraf --glob releases/linux* release/*.deb release/*.AppImage",
-    "clean:osx": "rimraf --glob releases/mac",
-    "clean:win": "rimraf --glob releases/win*",
-    "clean": "npm run clean:linux && npm run clean:win && npm run clean:osx",
-    "pack:osx": "electron-builder --dir --mac",
-    "pack:win": "electron-builder --dir --win --x64",
-    "pack:linux": "electron-builder --dir --linux --x64",
+    "clean": "rimraf releases",
     "pack": "electron-builder --dir",
     "prebuild": "node build/target.js",
-    "build:osx": "npm run prebuild && electron-builder --mac && npm run postbuild",
-    "build:win": "npm run build:win32 && npm run build:win64",
-    "build:win64": "npm run prebuild && electron-builder --win --x64 && npm run postbuild",
-    "build:win32": "npm run prebuild && electron-builder --win --ia32 && npm run postbuild && npm run win32copy",
-    "build:linux:x64": "npm run prebuild && electron-builder --linux deb AppImage --x64 && npm run postbuild",
-    "build:linux:deb": "./scripts/build_linux_deb.sh",
-    "win32copy": " mv ./releases/MZD-AIO-TI_Setup_2.8.6.exe ./releases/MZD-AIO-TI_Setup_2.8.6_Win32.exe && mv ./releases/MZD-AIO-TI_Setup_2.8.6.exe.blockmap ./releases/MZD-AIO-TI_Setup_2.8.6_Win32.exe.blockmap",
-    "build": "electron-builder",
-    "release": "electron-builder",
+    "build": "electron-builder --publish never",
     "postbuild": "node build/target.js --clean",
-    "xinstall": "cd app && ncu -u --packageFile package.json && ncu -a --packageFile package.json && npm i && cd .. && ncu -u --packageFile package.json && ncu -a --packageFile package.json && npm i",
-    "postinstall": "electron-builder install-app-deps && node scripts/fetch-color-schemes.js"
+    "postinstall": "electron-builder install-app-deps && node scripts/fetch-color-schemes.js",
+    "build:win": "npm run build -- --win",
+    "build:mac": "npm run build -- --mac",
+    "build:linux": "npm run build -- --linux"
   },
   "standard": {
     "globals": [
@@ -99,53 +86,82 @@
     "appId": "com.trevelopment.mzd-aio-ti",
     "productName": "MZD-AIO-TI",
     "copyright": "©2020 Trevelopment By Trevor G Martin",
-    "artifactName": "${productName}-${os}_${version}.${ext}",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "background-images/**/*",
-      "color-schemes/**/*"
-    ],
-    "extraFiles": [
+      "color-schemes/**/*",
       "castscreenApp/*.apk"
     ],
     "compression": "maximum",
     "mac": {
-      "category": "public.app-category.entertainment"
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false
     },
     "dmg": {
       "iconSize": 120,
       "iconTextSize": 14,
       "contents": [
         {
-          "x": 128,
-          "y": 170,
-          "type": "link",
-          "path": "/Applications"
+          "x": 140,
+          "y": 190,
+          "type": "file"
         },
         {
-          "x": 30,
-          "y": 70,
-          "type": "file"
+          "x": 400,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
         }
       ]
     },
     "linux": {
-      "category": "Development",
+      "category": "Utility",
       "executableName": "AIO",
       "synopsis": "Mazda All In One Tweaks Installer",
-      "target": "deb",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "icon": "build/icons",
       "syncDesktopName": true
     },
     "win": {
       "target": [
-        "nsis"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "directories": {
       "output": "releases"
     },
     "nsis": {
-      "artifactName": "${productName}_Setup_${version}.${ext}"
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "MZD-AIO",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     },
     "forceCodeSigning": false,
     "publish": {
