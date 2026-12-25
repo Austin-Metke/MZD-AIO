@@ -5,6 +5,8 @@ log_message "===                       Deleting Tweak Files                     
 rm -f ${MYDIR}/cmu_dataretrieval.up
 rm -f ${MYDIR}/dataRetrieval_config.txt
 rm -f ${MYDIR}/jci-autoupdate
+rm -f ${MYDIR}/aio-start.sh
+rm -f ${MYDIR}/*aio-start.sh*.up
 rm -f ${MYDIR}/MZD_LOG.md
 rm -f ${MYDIR}/AIO_info.json
 rm -f ${MYDIR}/adb

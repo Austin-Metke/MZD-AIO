@@ -1,9 +1,12 @@
 /* jshint esversion:8, -W033, -W117, -W097 */
 'use strict'
 /** Find USB drives the car can read, check them and copy a build onto one. */
+const fs = require('fs')
 const fsp = require('fs/promises')
+const { pipeline } = require('stream/promises')
 const path = require('path')
 const { execFile } = require('child_process')
+const { LAUNCHER_NAME } = require('./launcher')
 
 const run = (file, args) => new Promise((resolve) => {
   execFile(file, args, { timeout: 10000, windowsHide: true }, (err, stdout) => resolve(err ? '' : String(stdout)))
@@ -59,7 +62,7 @@ function isFat (fileSystem) {
   return ['fat32', 'fat', 'vfat', 'msdos'].includes(fileSystem)
 }
 
-/** USB drives and SD cards: [{ path, name, size, free, fileSystem, fat }] */
+/** USB drives and SD cards: [{ path, name, size, free, fileSystem, fat, gpt, readOnly }] */
 async function listDrives (drivelist, platform = process.platform) {
   const disks = (await drivelist.list()).filter((disk) => !disk.isSystem && (disk.isRemovable || disk.isUSB || disk.isCard))
   if (!disks.length) return []
@@ -77,6 +80,7 @@ async function listDrives (drivelist, platform = process.platform) {
         free: stats ? stats.bavail * stats.bsize : null,
         fileSystem,
         fat: isFat(fileSystem),
+        gpt: disk.partitionTableType === 'gpt',
         readOnly: !!disk.isReadOnly
       })
     }
@@ -106,18 +110,70 @@ async function findCopyErrors (from, to) {
 }
 
 /**
- * The car runs tweaks.sh or run.sh from the drive. Find one the new build does
- * not replace, or the car could install the previous build again.
+ * The car starts tweaks.sh, run.sh or a .up package from the drive. Find the
+ * ones the new build does not replace, or the car could install something else.
  * Returns [{ file, aio }], aio is false when AIO did not write it.
  */
 async function findOldScripts (from, to) {
   const found = []
-  for (const file of ['tweaks.sh', 'run.sh']) {
-    if (await fsp.stat(path.join(from, file)).catch(() => null)) continue
-    const text = await fsp.readFile(path.join(to, file), 'utf8').catch(() => null)
-    if (text !== null) found.push({ file, aio: /MZD-AIO|cmu-autorun/i.test(text) })
+  const build = (await fsp.readdir(from)).map((file) => file.toLowerCase())
+  for (const file of await fsp.readdir(to).catch(() => [])) {
+    if (build.includes(file.toLowerCase()) || file.startsWith('._')) continue
+    if (/\.up$/i.test(file)) {
+      found.push({ file, aio: file === LAUNCHER_NAME || /^cmu_dataretrieval\.up$/i.test(file) })
+    } else if (/^(tweaks|run)\.sh$/i.test(file)) {
+      const text = await fsp.readFile(path.join(to, file), 'utf8').catch(() => '')
+      found.push({ file, aio: /MZD-AIO|cmu-autorun/i.test(text) })
+    }
   }
   return found
 }
 
-module.exports = { listDrives, listFiles, findCopyErrors, findOldScripts, isFat, parsers }
+/** Copy everything in from to the drive and check it. onProgress(done, total) in bytes */
+async function copyBuild (from, to, onProgress = () => {}) {
+  const files = await listFiles(from)
+  const total = files.reduce((sum, { size }) => sum + size, 0)
+  let done = 0
+  for (const { file, size } of files) {
+    const target = path.join(to, file)
+    await fsp.mkdir(path.dirname(target), { recursive: true })
+    // copyFile also copies the file mode, which fails on FAT32 drives on Linux
+    await pipeline(fs.createReadStream(path.join(from, file)), fs.createWriteStream(target))
+    done += size
+    onProgress(done, total)
+  }
+  // macOS adds a ._ file to every copied file, which can keep the car from
+  // finding the .up package
+  if (process.platform === 'darwin') await removeMacFiles(to)
+  const errors = await findCopyErrors(from, to)
+  if (errors.length) throw new Error(`${errors.length} of ${files.length} files were not copied correctly, for example ${errors[0]}`)
+}
+
+async function removeMacFiles (dir) {
+  for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const file = path.join(dir, entry.name)
+    if (entry.name.startsWith('._') || entry.name === '.DS_Store') await fsp.rm(file, { recursive: true, force: true }).catch(() => {})
+    else if (entry.isDirectory() && !entry.name.startsWith('.')) await removeMacFiles(file)
+  }
+}
+
+/** Write everything out and unmount the drive. Resolves to false when that did not work. */
+async function eject (mount, platform = process.platform) {
+  if (platform === 'darwin') {
+    await removeMacFiles(mount)
+    return (await run('/usr/sbin/diskutil', ['eject', mount])) !== ''
+  }
+  if (platform === 'win32') {
+    const drive = mount.slice(0, 2)
+    if (!/^[A-Z]:$/i.test(drive)) return false
+    await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `(New-Object -ComObject Shell.Application).Namespace(17).ParseName('${drive}').InvokeVerb('Eject'); Start-Sleep 3`])
+    return !(await fsp.stat(mount).catch(() => null))
+  }
+  await run('sync', [])
+  const device = (await run('findmnt', ['-n', '-o', 'SOURCE', '--target', mount])).trim()
+  if (!device.startsWith('/dev/')) return false
+  return (await run('udisksctl', ['unmount', '--no-user-interaction', '-b', device])) !== ''
+}
+
+module.exports = { listDrives, listFiles, copyBuild, findCopyErrors, findOldScripts, eject, isFat, parsers }
