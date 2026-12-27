@@ -190,7 +190,8 @@ describe('(integration) MZD-AIO-TI', function () {
     await page.click('#nextStep')
     await page.click('#compileButton')
     await page.waitForSelector('.bootbox-alert :text("No public key")')
-    await page.click('.bootbox-alert .bootbox-accept')
+    expect(await page.locator('#aaKey').isVisible(), 'back at the options').to.equal(true)
+    expect(await page.evaluate(() => document.querySelector('#buildPanel')?.dataset.state === 'building')).to.equal(false)
     expect(pageErrors).to.deep.equal([])
   })
 

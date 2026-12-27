@@ -117,8 +117,9 @@ describeLinux('(unit) tweaks and Android Auto mod on one drive', function () {
 
   it('does nothing without an answer', async () => {
     await car.build({ tweaks: TWEAKS, mod: {} })
-    for (const answers of [[], ['OTHER'], ['OTHER', 'CANCEL']]) {
+    for (const [count, ...answers] of [[1], [2, 'OTHER'], [2, 'OTHER', 'CANCEL']]) {
       const log = car.plugIn(...answers)
+      expect(questions(log), 'no second question after a failed dialog').to.have.lengthOf(count)
       expect(log).to.not.include('reboot')
       expect([tweaked(), car.startup()]).to.deep.equal([false, 'stock'])
     }
