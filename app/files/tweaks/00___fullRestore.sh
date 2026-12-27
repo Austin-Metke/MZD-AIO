@@ -451,6 +451,27 @@ then
   fi
 
 fi
+# The Wireless Android Auto Mod is not a tweak: it has its own uninstaller, which
+# checks the two startup files it puts back. It has to be the last step, it makes
+# the system partition read-only again. Removed only when chosen in the car.
+WAA_UNINSTALL=/tmp/mnt/data_persist/waa/payload/resident.sh
+if [ -f ${WAA_UNINSTALL} ]
+then
+  killall -q jci-dialog
+  /jci/tools/jci-dialog --confirm --title="MZD-AIO-TI" --text="WIRELESS ANDROID AUTO IS ALSO INSTALLED\n\nREMOVE IT TOO?" --ok-label="REMOVE" --cancel-label="KEEP"
+  if [ $? = 0 ]
+  then
+    WAA_RESULT=$(sh ${WAA_UNINSTALL} uninstall 2>/dev/null | tail -n 1)
+    log_message "===              Wireless Android Auto Mod: ${WAA_RESULT}               ==="
+    if [ "${WAA_RESULT}" != "uninstalled" ]
+    then
+      show_message "WIRELESS ANDROID AUTO WAS NOT REMOVED:\n${WAA_RESULT}\n\nUSE UNINSTALL ON A DRIVE WITH THE MOD"
+      sleep 10
+    fi
+  else
+    log_message "===              Wireless Android Auto Mod kept                       ==="
+  fi
+fi
 log_message "************************* SYSTEM FULLY RESTORED *************************"
 show_message "========== SYSTEM FULLY RESTORED =========="
 

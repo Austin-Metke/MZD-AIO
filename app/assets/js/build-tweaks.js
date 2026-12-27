@@ -95,6 +95,12 @@ function addFiles (user, apps) {
     buildAutorunInstaller(user)
     return
   }
+  /* Only the Android Auto mod: finishBuild adds it, there is no tweaks.sh */
+  if (hasAndroidAuto(user) && user.androidAuto.only) {
+    opsComplete = true
+    printAIOlog()
+    return
+  }
   try {
     fs.mkdirSync(`${tmpdir}/config/`, { recursive: true })
   } catch (e) {
@@ -102,7 +108,8 @@ function addFiles (user, apps) {
     aioLog(e.message, m)
     return
   }
-  tweaksFileName = user.runsh ? 'run' : 'tweaks'
+  // The Android Auto mod needs the launcher, so there is no run.sh with it
+  tweaksFileName = user.runsh && !hasAndroidAuto(user) ? 'run' : 'tweaks'
   /* Full System Restore Script */
   if (user.restore.full) {
     fullSystemRestore(user)
@@ -1101,10 +1108,17 @@ function escapeHTML (text) {
  */
 function startMethod (user) {
   if (user.autorun.serial) return 'serial'
-  if (user.runsh && !user.autorun.installer && !user.autorun.usbmods && !user.casdk.inst && !user.casdk.uninst) return 'autorun'
+  if (user.runsh && !user.autorun.installer && !user.autorun.usbmods && !user.casdk.inst && !user.casdk.uninst && !hasAndroidAuto(user)) return 'autorun'
   const { locked } = firmwares.byId(user.firmware) || { locked: true }
   if (locked) return 'launcher'
   return user.autorun.usbmods ? 'autorun' : 'package'
+}
+
+/** Does the Wireless Android Auto Mod go on the drive? To install or to uninstall it, its own menu in the car does both */
+function hasAndroidAuto (user) {
+  const { inst, uninst } = user.androidAuto || {}
+  return !!(inst || uninst) && !user.restore.full && !user.autorun.installer && !user.autorun.usbmods && !user.casdk.inst && !user.casdk.uninst &&
+    firmwares.tweakStatus('androidAuto', firmwares.byId(user.firmware)) !== 'unavailable'
 }
 
 // Prints out the log
@@ -1122,6 +1136,11 @@ async function finishBuild () {
   if (startMethod(userOps) === 'launcher') {
     await launcher.addLauncher(tmpdir, `${builddir}/aio-start.sh`)
     aioLog('Added the launcher, the car starts the installer itself')
+  }
+  if (hasAndroidAuto(userOps)) {
+    const { inst, settings, sshKey } = userOps.androidAuto
+    await androidAuto.addMod(androidAutoDir, tmpdir, inst ? settings : {}, sshKey)
+    aioLog(`Added the Wireless Android Auto Mod ${androidAuto.RELEASE.version}`)
   }
   if (copySwapfile) {
     aioLog('Unzipping the 1 GB swap file, this takes a while...')
@@ -1456,7 +1475,7 @@ RUN_WIFI=${bool(m.wifiAP)}
 RUN_SS=${bool(m.screenshots)}
 
 ### RUN_AA
-##  Run Android Auto Headunit App (wireless Android Auto mod)
+##  Run Android Auto Headunit App (firmware 59 and older)
 RUN_AA=${bool(m.aa)}
 ##  Android Auto sub-options (only used when RUN_AA=1)
 AA_WIFI=${bool(m.aaWifi)}

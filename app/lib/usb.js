@@ -7,6 +7,7 @@ const { pipeline } = require('stream/promises')
 const path = require('path')
 const { execFile } = require('child_process')
 const { LAUNCHER_NAME } = require('./launcher')
+const { MARKER } = require('./android-auto')
 
 const run = (file, args) => new Promise((resolve) => {
   execFile(file, args, { timeout: 10000, windowsHide: true }, (err, stdout) => resolve(err ? '' : String(stdout)))
@@ -112,6 +113,7 @@ async function findCopyErrors (from, to) {
 /**
  * The car starts tweaks.sh, run.sh or a .up package from the drive. Find the
  * ones the new build does not replace, or the car could install something else.
+ * The same goes for the notes aio-start.sh reads to know what is on the drive.
  * Returns [{ file, aio }], aio is false when AIO did not write it.
  */
 async function findOldScripts (from, to) {
@@ -124,6 +126,8 @@ async function findOldScripts (from, to) {
     } else if (/^(tweaks|run)\.sh$/i.test(file)) {
       const text = await fsp.readFile(path.join(to, file), 'utf8').catch(() => '')
       found.push({ file, aio: /MZD-AIO|cmu-autorun/i.test(text) })
+    } else if ([MARKER, 'aio-tweaks.started'].includes(file)) {
+      found.push({ file, aio: true })
     }
   }
   return found

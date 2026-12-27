@@ -36,7 +36,8 @@ Compared with the original 2.8.6:
 - **Support for firmware 74.00.324.** Tweaks change single lines of Mazda's own files instead of replacing them with files from older firmware. Tweaks that break your firmware are blocked, untested ones are marked.
 - **Cleaner uninstall on v74.** The car's own pictures and colours are kept and put back.
 - **A new app.** Four steps lead from your firmware to a finished USB drive, with search, dark mode and instructions for the car. The app checks the drive, copies the files, verifies them and ejects the drive.
-- **USB Mod Installer.** One USB drive for wireless Android Auto, SSH over an Ethernet adapter and other mods.
+- **Wireless Android Auto for 74.00.324A.** The [Wireless Android Auto Mod](https://github.com/Austin-Metke/wireless-android-auto-mod) can go on the same USB drive as the tweaks. It needs a small Wi-Fi dongle, see [Wireless Android Auto](#wireless-android-auto).
+- **USB Mod Installer.** One USB drive for SSH over an Ethernet adapter, screenshots and other mods that need the autorun script.
 - **Up-to-date foundations.** Electron 6 was replaced with Electron 44, unused and outdated parts were removed, and the color schemes are included instead of downloaded.
 - **Automatic tests.** Every change is tested and built on Windows, macOS and Linux. On macOS the tests run the Intel app, not the Apple silicon one.
 
@@ -330,16 +331,55 @@ You need a USB drive of 8 to 32 GB, formatted as FAT32 with an MBR partition tab
 - The launcher uses the method of [TouchTune](https://github.com/Miatafy/TouchTune) by Miatafy (GPL-3.0-or-later).
 - On v74 the tweaks change single lines of the files Mazda ships instead of replacing the files. Changes AIO does not recognise are left alone.
 - Pictures and colours: the car keeps its own files on the first installation and gets them back when you uninstall.
-- WiFi, SSH, CastScreen, the AIO app, MZD Meter and CASDK have not been tested on v74. The app marks them, and the car skips them unless you allow untested tweaks. The Android Auto app never installs on v70 and v74, where owners report endless restarts.
+- WiFi, SSH, CastScreen, the AIO app, MZD Meter and CASDK have not been tested on v74. The app marks them, and the car skips them unless you allow untested tweaks. The old Android Auto Headunit App never installs on v70 and v74, where owners report endless restarts.
 - Uninstall all tweaks before you update the firmware.
 - **The v74 tweaks were installed and uninstalled on a copy of the real 74.00.324A system on a computer, not in a car.** That shows the right files change and come back, not how the screens look or behave. The way the launcher starts was confirmed in a car with 74.00.324A. Reports from owners are welcome.
+
+### Wireless Android Auto
+
+Choose **Wireless Android Auto** under **Apps**. It is a separate project, the [Wireless Android Auto Mod](https://github.com/Austin-Metke/wireless-android-auto-mod), and AIO puts its release 1.6.6 on the drive unchanged. It is a beta that has only been run on one car, a 2016 CX-5.
+
+**You need**
+
+- Firmware **74.00.324A**. The car refuses the installation on any other version. Cars with factory wireless CarPlay are not supported.
+- A USB Wi-Fi dongle with a Realtek **RTL8811AU or RTL8821AU** chip. It stays in the USB port. While it is there you can't use wired Android Auto, or music from a USB drive in that port.
+- An Android phone that is already paired with the car.
+- To be in the United States: the dongle uses US Wi-Fi channels.
+
+**One drive, two installers**
+
+The car can only start one thing from a drive, so AIO's launcher starts first and asks which one you want. With tweaks and Android Auto on one drive:
+
+1. Unplug the dongle, plug in the drive and choose **INSTALL**. The tweaks are installed and the system restarts.
+2. Leave the drive in. Choose **OPEN**, then **INSTALL**.
+3. Swap the drive for the dongle, then switch the car off and on again.
+
+The other order works too: choose **OTHER** at the first question. Each half can be installed, changed and removed without the other. Don't copy the ZIP of the mod onto a drive made by AIO: the car would then start both launchers at once.
+
+- **Change a setting:** build the drive again with the new settings and choose **INSTALL** once more.
+- **Remove Android Auto:** open its menu as above, choose **OTHER**, then **UNINSTALL**. This puts Mazda's two startup files back.
+- **Remove all tweaks** asks whether Android Auto should go as well.
+
+**What does not go together**
+
+| With this | What happens |
+| --- | --- |
+| Automatic WiFi AP, Wi-Fi AP SSH, Wi-Fi AP Toggle | Android Auto does not start while the car runs its own access point |
+| Swap file | Its USB drive has to stay in the car, and so does the dongle: you need two free ports |
+| Video Player with a USB drive, CastScreen, Ethernet SSH | They need the port the dongle is in |
+| Remove Message Replies | Ends with a factory reset, which can delete Android Auto. Install Android Auto afterwards |
+| Touchscreen while driving | Keeps Mazda's own menus touchable all the time, also when Android Auto is set to "Only while parked" |
+
+The mod is GPL-3.0-or-later. The driver of the dongle is GPL-2.0, its source code is in the `android-auto-mod` folder next to the app. The old **Android Auto Headunit App** is still there for firmware 59.00.502 and older.
+
+**The combination was tested with the real scripts of both projects in a pretend car on a computer, not in a real car.**
 
 ### Build it yourself
 
 Needs [Node.js](https://nodejs.org) 22 or newer, Python and a C++ compiler (Windows: Visual Studio 2022 with "Desktop development with C++", macOS: `xcode-select --install`, Debian and Ubuntu: `build-essential`).
 
 ```bash
-npm install
+npm install          # also downloads the color schemes and the Wireless Android Auto Mod
 npm start            # run the app
 npm run unit         # unit tests
 npm run integration  # tests with the real app (Linux without a display: xvfb-run -a npm run integration)
@@ -570,6 +610,7 @@ http://www.mazda3hacks.com/doku.php?id=hacks:sourcelistorder
 ***
 
  ## **Android Auto Headunit App**
+ Only for firmware 59.00.502 and older. On 74.00.324A use [Wireless Android Auto](#wireless-android-auto).
  #### V0.93A (2016-07-29) by spadival / agartner (use with google Android App)
  - http://mazda3revolution.com/forums/2014-2016-mazda-3-skyactiv-audio-electronics/121561-android-auto-headunit-app-beta.html
  - https://github.com/spadival/headunit/releases

@@ -73,6 +73,15 @@ describe('(unit) usb', () => {
     ])
   })
 
+  it('finds the marks of an earlier build with the Android Auto mod', async () => {
+    write('from/tweaks.sh', 'new')
+    for (const file of ['aio-android-auto.txt', 'aio-tweaks.started', 'WAA-STEP3.cred']) write('to/' + file, 'x')
+    const old = await usb.findOldScripts(path.join(tmp, 'from'), path.join(tmp, 'to'))
+    // Not the Wi-Fi name of the mod, the phone keeps connecting to that
+    expect(old.map(({ file }) => file).sort()).to.deep.equal(['aio-android-auto.txt', 'aio-tweaks.started'])
+    expect(old.every(({ aio }) => aio)).to.equal(true)
+  })
+
   it('does not claim to have ejected a folder that is no drive', async () => {
     expect(await usb.eject(path.join(tmp, 'nothing'), 'linux')).to.equal(false)
   })

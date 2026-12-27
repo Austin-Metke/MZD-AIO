@@ -479,6 +479,13 @@ body .pick input[type=checkbox] { position: absolute; inset: 0; width: 100% !imp
 .opt ul { padding-left: 20px; }
 .opt ul > ol { padding: 0; }
 
+/* Wireless Android Auto: a label and its field in each row */
+.aa-settings { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px 24px; align-items: center; }
+.aa-settings label { margin: 0; font-weight: 600; }
+.aa-settings small { display: block; font-weight: 400; }
+.aa-settings input[type=text] { min-width: 0; }
+.note ul { margin: 4px 0 0; padding-left: 20px; }
+
 /* Form controls */
 body input[type=checkbox], body input[type=radio],
 body input[type=checkbox].w3-check, body input[type=radio].w3-radio {

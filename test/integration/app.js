@@ -81,6 +81,12 @@ describe('(integration) MZD-AIO-TI', function () {
     const log = await page.evaluate(() => document.querySelector('.bp-details').textContent)
     expect(await page.evaluate(() => document.querySelector('#buildPanel').dataset.state), log).to.equal('drives')
   }
+  // For people who want to see the new screens without building the app
+  async function screenshot (name) {
+    const folder = path.join(repo, 'releases', 'screenshots')
+    fs.mkdirSync(folder, { recursive: true })
+    await page.screenshot({ path: path.join(folder, `${name}.png`) })
+  }
   const built = (...file) => path.join(out, '_copy_to_usb', ...file)
 
   it('compiles the selected tweaks into _copy_to_usb', async () => {
@@ -119,14 +125,84 @@ describe('(integration) MZD-AIO-TI', function () {
 
   it('does not offer tweaks that break the firmware', async () => {
     await reload()
-    const disabled = () => page.evaluate(() => ['IN25', 'IN10', 'IN1', 'UN25'].filter((id) => document.getElementById(id).disabled))
+    const disabled = () => page.evaluate(() => ['IN25', 'IN10', 'IN1', 'UN25', 'INandroidAuto', 'UNandroidAuto'].filter((id) => document.getElementById(id).disabled))
     await page.locator('.fw-card:has(#FW74)').click()
     expect(await disabled()).to.deep.equal(['IN25', 'IN10'])
     await page.locator('.fw-card:has(#FW58)').click()
-    expect(await disabled()).to.deep.equal([])
+    expect(await disabled()).to.deep.equal(['INandroidAuto', 'UNandroidAuto'])
     await page.evaluate(() => document.querySelector('#IN25').click())
     await page.locator('.fw-card:has(#FW74)').click()
     expect(await page.evaluate(() => document.querySelector('#IN25').checked), 'chosen tweak is dropped').to.equal(false)
+  })
+
+  it('builds a drive with only the Android Auto mod', async () => {
+    await reload()
+    await page.locator('.fw-card:has(#FW74)').click()
+    await page.click('#nextStep')
+    await page.evaluate(() => document.querySelector('#INandroidAuto').scrollIntoView({ block: 'center' }))
+    await page.evaluate(() => document.querySelector('#INandroidAuto').click())
+    await screenshot('1-choose')
+    await page.click('#nextStep')
+    expect(await page.evaluate(() => [...document.querySelectorAll('.aa-settings select')].map((select) => select.selectedOptions[0].text)))
+      .to.deep.equal(['5 GHz', 'Also while driving', '30', 'Off', 'Off', 'Off', 'Off'])
+    await page.selectOption('#aaTouch', 'parked')
+    await page.selectOption('#aaFps', '60')
+    await page.locator('#androidAutoOptions').scrollIntoViewIfNeeded()
+    await screenshot('2-settings')
+    await page.click('#nextStep')
+    await page.click('#compileButton')
+    await page.waitForSelector('#buildPanel[data-state="drives"], #buildPanel[data-state="failed"]')
+    expect(await page.evaluate(() => document.querySelector('#buildPanel').dataset.state)).to.equal('drives')
+
+    expect(fs.existsSync(built('tweaks.sh')), 'no tweaks').to.equal(false)
+    expect(fs.readdirSync(built()).filter((file) => file.endsWith('.up'))).to.deep.equal([LAUNCHER_NAME])
+    expect(fs.readFileSync(built('settings.txt'), 'utf8')).to.match(/^touch *= parked\r?$/m)
+    expect(fs.readFileSync(built('settings.txt'), 'utf8')).to.match(/^video_fps *= 60\r?$/m)
+    expect(fs.existsSync(built('resident.sh'))).to.equal(true)
+    await page.evaluate(() => { window.openCopyFolder = () => {} })
+    await page.click('[data-act="folder"]')
+    const steps = await page.locator('.bp-steps').textContent()
+    expect(steps).to.include('dongle')
+    expect(steps).to.not.include('Install the tweaks')
+    await screenshot('3-in-the-car')
+    expect(pageErrors).to.deep.equal([])
+  })
+
+  it('builds a drive with tweaks and the Android Auto mod', async () => {
+    await compile(['#IN1', '#INandroidAuto', '#IN17']) // Touchscreen, Android Auto, video player
+    expect(fs.readFileSync(built('tweaks.sh'), 'utf8')).to.include('v74_disclaimer_install')
+    for (const file of ['aio-android-auto.txt', 'install-patches.sh', 'aio-start.sh', 'config']) expect(fs.existsSync(built(file)), file).to.equal(true)
+    expect(await page.evaluate(() => document.querySelector('#androidAutoNotes').textContent)).to.include('video player')
+    await page.evaluate(() => { window.openCopyFolder = () => {} })
+    await page.click('[data-act="folder"]')
+    expect(await page.locator('.bp-steps').textContent()).to.include('Open Wireless Android Auto?')
+    expect(pageErrors).to.deep.equal([])
+  })
+
+  it('asks for a public key before it builds SSH access', async () => {
+    await reload()
+    await page.locator('.fw-card:has(#FW74)').click()
+    await page.click('#nextStep')
+    await page.evaluate(() => document.querySelector('#INandroidAuto').click())
+    await page.click('#nextStep')
+    await page.selectOption('#aaSsh', 'on')
+    await page.fill('#aaKey', 'not a key')
+    await page.click('#nextStep')
+    await page.click('#compileButton')
+    await page.waitForSelector('.bootbox-alert :text("No public key")')
+    await page.click('.bootbox-alert .bootbox-accept')
+    expect(pageErrors).to.deep.equal([])
+  })
+
+  it('shows the old headunit app only for firmware it works on', async () => {
+    for (const [firmware, cards] of [['59.4', 1], ['74', 0]]) {
+      await reload()
+      await page.locator(`.fw-card:has(#FW${firmware.replace('.', '\\.')})`).click()
+      await page.evaluate(() => document.querySelector('.aio-menu [ng-click="autorestore(\'usbmods\')"]').click())
+      await page.waitForSelector('#compileUsbMods')
+      expect(await page.locator('.mod-title:text("Android Auto Headunit App")').count(), firmware).to.equal(cards)
+    }
+    expect(pageErrors).to.deep.equal([])
   })
 
   it('copies a build to a drive and warns about other installers on it', async () => {

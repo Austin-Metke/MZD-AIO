@@ -11,10 +11,20 @@
   format and free space, copies and checks the files, ejects it and explains the steps in the car.
 - Works on Windows, macOS (Apple silicon and Intel) and Linux.
 
+#### Wireless Android Auto *(new)*
+- The [Wireless Android Auto Mod](https://github.com/Austin-Metke/wireless-android-auto-mod) 1.6.6 can
+  go on the same USB drive as the tweaks, with its settings in the app. Only for 74.00.324A, and it
+  needs a USB Wi-Fi dongle with a Realtek RTL8811AU or RTL8821AU chip.
+- The launcher asks in the car which of the two to start. Each can be installed, changed and removed
+  without the other, in any order.
+- "Remove all tweaks" asks whether to remove it too.
+- The app warns about tweaks that need the same USB port or their own Wi-Fi access point.
+- Tested with the real scripts of both projects on a computer, not in a car.
+
 #### v74
 - Tweaks change single lines of the files Mazda ships instead of replacing them with v70 files.
 - Tweaks that break or were not tested on the chosen firmware are blocked or marked.
-- The Android Auto app no longer installs or starts on v70 and v74 (endless restarts).
+- The old Android Auto Headunit App no longer installs or starts on v70 and v74 (endless restarts).
 - Pictures and colours come back exactly as the car had them. Before, uninstalling put
   pictures from older firmware on the car.
 - Audio order keeps CarPlay and Android Auto working when USB moves.

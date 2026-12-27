@@ -96,7 +96,7 @@
       }
       // Unified USB Mod Installer selections (cmu-autorun sdcard master-run)
       $scope.user.usbmods = {
-        aa: false, // wireless Android Auto headunit app
+        aa: false, // Android Auto headunit app, firmware 59 and older
         aaWifi: false, // Wi-Fi (wireless) transport
         aaCarGPS: false, // disable car GPS, use phone GPS only
         aaRevGPS: false, // reverse the compass heading
@@ -113,6 +113,13 @@
         check: persistantData.get('checkMeter', false),
         inst: false,
         uninst: false
+      }
+      // Wireless Android Auto Mod. settings: what its settings.txt gets
+      $scope.user.androidAuto = {
+        inst: false,
+        uninst: false,
+        settings: { ...androidAuto.DEFAULTS },
+        sshKey: ''
       }
       $scope.user.restore = {
         full: false,
@@ -512,6 +519,7 @@
       function useSaved (saved) {
         const { firmware, darkMode } = $scope.user
         $scope.user = Object.assign({}, $scope.user, saved, { firmware: saved.firmware || firmware, darkMode })
+        $scope.user.androidAuto.settings = { ...androidAuto.DEFAULTS, ...$scope.user.androidAuto.settings }
         $scope.autorestore('home')
         $scope.firmwareChanged()
       }
@@ -589,6 +597,7 @@
       $scope.uncheckAll = function () {
         $scope.user.options = []
         $scope.user.mainOps = [7]
+        Object.assign($scope.user.androidAuto, { inst: false, uninst: false })
         $scope.user.speedoOps.lang.id = 0
         $scope.user.speedoOps.xph.id = 10
         $scope.user.speedoOps.sml.id = 20
@@ -692,7 +701,7 @@
             value: 'id7'
           },
           {
-            text: 'Install Automatic WiFi AP',
+            text: 'Install Automatic WiFi AP (Wireless Android Auto can\'t start while it is installed)',
             value: 'autow'
           },
           {
@@ -749,6 +758,13 @@
           $scope.goStep(2)
           return
         }
+        const { inst, settings: { ethernet_ssh: ssh }, sshKey } = $scope.user.androidAuto
+        if (inst && ssh === 'on' && !androidAuto.isPublicKey(sshKey)) {
+          $scope.goStep(3)
+          bootbox.alert({ title: 'No public key', message: 'SSH over Ethernet needs your public key, one line that starts with ssh-rsa, ssh-ed25519 or ecdsa-sha2. Paste it, or turn SSH off.' })
+          return
+        }
+        $scope.user.androidAuto.only = $scope.onlyAndroidAuto()
         if ($scope.user.mainOps.includes(2) && !fs.existsSync(getBackground)) {
           $scope.goStep(3)
           bootbox.alert({ title: 'No background image chosen', message: 'Choose an image under Background Image, or leave the background out.' })

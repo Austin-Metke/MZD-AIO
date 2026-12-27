@@ -10,19 +10,21 @@
   <div class="note">
     These need the autorun script in the car. Install it first with <a href ng-click="autorestore('autorun')">Autorun and recovery</a>. None of them has been tested on v74.
   </div>
+  <div class="note" ng-if="status({ key: 'androidAuto' }) !== 'unavailable'">
+    <b>Wireless Android Auto</b> is not a USB mod: it gets installed in the car. <a href ng-click="autorestore('home'); goStep(2)">Choose it with the tweaks</a>. It can't start while <b>Wi-Fi AP SSH</b> or <b>Wi-Fi AP Toggle</b> is running, and its dongle needs the USB port that Ethernet SSH uses.
+  </div>
 
   <div class="usbmods-grid">
 
-    <!-- Wireless Android Auto -->
-    <div class="mod-card" ng-class="{'on': user.usbmods.aa}">
+    <!-- Android Auto headunit app: firmware 59 and older -->
+    <div class="mod-card" ng-if="firmware().group < 6" ng-class="{'on': user.usbmods.aa}">
       <label class="mod-main">
         <span class="mod-ico icon-android"></span>
         <span class="mod-text">
-          <span class="mod-title">Wireless Android Auto</span>
-          <span class="mod-desc">Android Auto head-unit app. Works over USB, or wirelessly when Wi-Fi is on.</span>
-          <span class="mod-desc tweak-warning" ng-if="status({ key: 25 }) === 'unavailable'">{{warning({ key: 25 })}}</span>
+          <span class="mod-title">Android Auto Headunit App</span>
+          <span class="mod-desc">For firmware 59 and older. Works over USB, or over Wi-Fi when the car is connected to a hotspot of the phone.</span>
         </span>
-        <span class="switch"><input type="checkbox" ng-model="user.usbmods.aa" ng-disabled="status({ key: 25 }) === 'unavailable'"><span class="track"></span></span>
+        <span class="switch"><input type="checkbox" ng-model="user.usbmods.aa"><span class="track"></span></span>
       </label>
       <div class="mod-subs" ng-if="user.usbmods.aa">
         <label class="sub"><input type="checkbox" ng-model="user.usbmods.aaWifi">

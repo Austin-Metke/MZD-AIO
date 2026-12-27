@@ -34,12 +34,14 @@ const { copydir, appendFiles, convertToLF, removePath, removeMatching, extract }
 const firmwares = require(path.join(app.getAppPath(), 'lib/firmware.js'))
 const launcher = require(path.join(app.getAppPath(), 'lib/launcher.js'))
 const usb = require(path.join(app.getAppPath(), 'lib/usb.js'))
+const androidAuto = require(path.join(app.getAppPath(), 'lib/android-auto.js'))
 var copyFolderLocation = persistantData.get('copyFolderLocation', app.getPath('desktop'))
 var visits = persistantData.get('visits', 0)
 var hasSpeedCamFiles = false // fs.existsSync(`${app.getPath('userData')}/speedcam-patch/`)
 var translateSchema, langPath, lang, langDefault
 var colordir = path.join(app.getAppPath(), '../color-schemes/') // Color scheme files, shipped next to the app (extraResources)
 var hasColorFiles = fs.existsSync(`${colordir}`)
+var androidAutoDir = path.join(app.getAppPath(), '../android-auto-mod/') // Release of the Wireless Android Auto Mod, shipped the same way
 var approot = app.getAppPath()
 var builddir = `${approot}/files/tweaks/` // Location of tweak files (as .txt files)
 var logFileName = 'MZD_LOG' // Name of log file (without extension)

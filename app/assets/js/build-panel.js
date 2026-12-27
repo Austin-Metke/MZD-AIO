@@ -23,6 +23,22 @@ const buildPanel = (function () {
     autorun: ['Turn the ignition off and wait until the screen is dark.', 'Plug this drive straight into a USB port of the car.', 'Turn the ignition on. The autorun script in the car starts the drive about a minute after the Mazda logo.', 'If a question appears, answer it on the touchscreen or with the commander knob.'],
     serial: ['Copy the <b>XX</b> folder from the drive to the car over the serial connection.', 'The steps are under Help &gt; Serial Connection Instructions.']
   }
+  // Wireless Android Auto: the mod asks its own questions in the car
+  const DONGLE = 'When the screen says it is installed, swap the USB drive for the Wi-Fi dongle, then switch the car off and on again. Leave the dongle plugged in. The first time, Android Auto appears after about two and a half minutes.'
+  const ANDROID_AUTO = {
+    install: ['Choose <b>INSTALL</b>. If it is already installed, this updates it and changes its settings.', DONGLE],
+    uninstall: ['Choose <b>OTHER</b>, then <b>UNINSTALL</b>.', 'When the screen says it is removed, take the drive out and switch the car off and on again.']
+  }
+  // userOps: the choices this drive was built with
+  function carSteps () {
+    if (!hasAndroidAuto(userOps)) return CAR_STEPS[method]
+    const mod = ANDROID_AUTO[userOps.androidAuto.uninst ? 'uninstall' : 'install']
+    const start = ['Park and start the car. Wait two minutes, and keep the car on until everything is done.', 'If the Wi-Fi dongle is plugged in, unplug it and wait another minute.', PLUG_IN]
+    if (userOps.androidAuto.only) return [...start, ...mod]
+    return [...start,
+      'The question <b>Install the tweaks on this USB drive?</b> appears. Tap <b>INSTALL</b>, or choose it with the commander knob.', WAIT,
+      'Leave the drive in after the restart. The question <b>Open Wireless Android Auto?</b> appears, choose <b>OPEN</b>. If it does not appear, plug the drive in again.', ...mod]
+  }
   let root, folder, method, drives, poll, state, selected
   let lastLog = ''
   let driveKey = null
@@ -193,7 +209,7 @@ const buildPanel = (function () {
     show('done', drive ? 'Your USB drive is ready' : 'Your files are ready', `
       ${drive ? '' : `<p>Copy <b>everything in</b> this folder, not the folder itself, to a FAT32 USB drive:</p><p><code>${escapeHTML(folder)}</code></p>`}
       ${drive ? '<p class="bp-eject"><button type="button" class="aio-btn is-primary" data-act="eject">Eject the drive safely</button> <span class="bp-ejected" aria-live="polite">Do this before you unplug it.</span></p>' : ''}
-      <h3>In the car</h3>${unsure}<ol class="bp-steps">${CAR_STEPS[method].map((step) => `<li>${step}</li>`).join('')}</ol>
+      <h3>In the car</h3>${unsure}<ol class="bp-steps">${carSteps().map((step) => `<li>${step}</li>`).join('')}</ol>
       <details class="bp-format"><summary>Nothing happens in the car?</summary><ul>
         <li>Try the other USB port, and wait 3 minutes.</li><li>Check that the drive is FAT32 with an MBR partition table.</li>
         <li>Check that the files are at the top level of the drive, not inside a folder.</li>

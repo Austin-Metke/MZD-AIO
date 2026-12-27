@@ -59,7 +59,7 @@
           </div>
           <div class="tweak-actions" role="group" aria-labelledby="label-{{item.key}}">
             <label class="pick is-install"><input type="checkbox" id="{{item.main || 'IN' + item.id}}" ng-checked="isOn(item)" ng-click="toggle(item)" ng-disabled="status(item) === 'unavailable'"><span>{{menu.install.label}}</span></label>
-            <label class="pick is-remove" ng-if="!item.main"><input type="checkbox" id="UN{{item.id}}" ng-checked="isOff(item)" ng-click="toggle(item, true)"><span>{{menu.uninstall.label}}</span></label>
+            <label class="pick is-remove" ng-if="!item.main"><input type="checkbox" id="UN{{item.id}}" ng-checked="isOff(item)" ng-click="toggle(item, true)" ng-disabled="item.key === 'androidAuto' && status(item) === 'unavailable'"><span>{{menu.uninstall.label}}</span></label>
           </div>
           <div class="tweak-help" ng-if="item.open"><img ng-if="item.img" ng-src="./files/screenshots/{{item.img}}" alt=""><div ng-bind-html="item.help"></div></div>
         </article>
@@ -122,6 +122,10 @@
       <h3>{{mainOps.sshbringback.label}}</h3>
       <table ng-include="'opts/sshoptions.htm'" id="sshOptions"></table>
     </section>
+    <section class="opt" ng-show="user.androidAuto.inst" id="androidAutoOptions">
+      <h3>Wireless Android Auto</h3>
+      <div ng-include="'opts/androidauto.htm'"></div>
+    </section>
     <section class="opt" ng-repeat="opt in options" ng-if="opt.extraOps" ng-show="user.options.includes(opt.id)">
       <h3>{{opt.OpName}}</h3>
       <table ng-include="'opts/' + opt.id + 'options.htm'" id="custOptions{{opt.id}}"></table>
@@ -139,13 +143,17 @@
         <button type="button" class="linkish" ng-click="toggle(item, isOff(item))" aria-label="Leave out {{item.name}}">Leave out</button>
       </li>
     </ul>
+    <div class="note" ng-if="androidAutoNotes().length" id="androidAutoNotes">
+      <b>With Wireless Android Auto</b>
+      <ul><li ng-repeat="text in androidAutoNotes()">{{text}}</li></ul>
+    </div>
     <details class="install-options">
       <summary>Advanced options</summary>
       <label><input type="checkbox" id="keepBackups" ng-model="user.backups.org"> <span>{{mainOps.retain.label}}<small>Copies the original files to the USB drive</small></span></label>
       <label><input type="checkbox" id="testBackups" ng-model="user.backups.test"> <span>{{mainOps.retain.testlabel}}<small>Also copies each file before and after the change, helps when something goes wrong</small></span></label>
       <label><input type="checkbox" id="skipConfirm" ng-model="user.backups.skipconfirm"> <span>{{mainOps.retain.skipconfirm}}<small>Fewer questions in the car</small></span></label>
       <label><input type="checkbox" id="apps2resources" ng-model="user.backups.apps2resources"> <span>Apps to resources<small>Stores the added apps on the larger partition</small></span></label>
-      <label><input type="checkbox" id="buildRunsh" ng-model="user.runsh"> <span>Build "run.sh"<small>Only for cars that already have the autorun script</small></span></label>
+      <label><input type="checkbox" id="buildRunsh" ng-model="user.runsh" ng-disabled="androidAuto()"> <span>Build "run.sh"<small>Only for cars that already have the autorun script. Not together with Wireless Android Auto</small></span></label>
       <label ng-show="!firmware().locked"><input type="checkbox" id="dataDump" ng-model="user.dataDump"> <span>Retrieve CMU data<small>Saves information about the system to the drive</small></span></label>
       <label ng-show="firmware().latest"><input type="checkbox" id="allowUntested" ng-model="user.allowUntested"> <span>Install untested tweaks on v74<small>These were made for older firmware and can stop the system from starting</small></span></label>
       <label ng-show="user.mzdmeter.check"><input type="checkbox" id="legacyAppInst" ng-model="user.mzdmeter.show"> <span>Show MZD Meter<small>Unfinished app</small></span></label>

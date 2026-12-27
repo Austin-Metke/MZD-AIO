@@ -42,4 +42,10 @@ describe('(unit) firmware', () => {
     const build = fs.readFileSync(path.join(__dirname, '../../app/assets/js/build-tweaks.js'), 'utf8')
     expect(build).to.include('works_up_to 5 "ANDROID AUTO')
   })
+
+  it('offers the Android Auto mod only where it works', () => {
+    expect(FIRMWARES.map(({ group }) => tweakStatus('androidAuto', { group }) === 'ok')).to.deep.equal(FIRMWARES.map(({ group }) => group === 8))
+    expect(tweakWarning('androidAuto', fromVersion('70.00.100A'))).to.include('74.00.324A')
+    expect(tweakWarning(25, fromVersion('74.00.324A'))).to.include('Wireless Android Auto')
+  })
 })

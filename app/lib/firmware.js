@@ -44,13 +44,16 @@ const UNTESTED_ON_74 = [24, 27, 28, 'wifi', 'sshbringback', 'casdk']
 // app: owners report that it restarts v70 and v74 over and over
 // (https://miatafy.com/resources/aio-on-v74/)
 const LAST_GROUP = { 10: 5, 21: 4, 25: 5, 26: 4 }
+// The Wireless Android Auto Mod is made for one firmware, 74.00.324A
+const FIRST_GROUP = { androidAuto: 8 }
 
 // Known side effects reported by owners, shown with the tweak
 const WARNINGS = {
   wifi: { from: 8, text: 'Cars with wireless CarPlay already have the WiFi menu, and owners report that wireless CarPlay stops working. Leave this off if your car has it.' },
   sshbringback: { from: 8, text: 'Writes login files to a protected part of the system. This could not be tested without a car.' },
   19: { from: 8, text: 'Some cars with factory wireless CarPlay restart while driving with this app installed.' },
-  25: { from: 6, text: 'Restarts v70 and v74 systems over and over. Use the Android Auto that is built into these versions.' }
+  25: { from: 6, text: 'Restarts v70 and v74 systems over and over. On 74.00.324A choose Wireless Android Auto instead.' },
+  androidAuto: { from: 1, text: 'Only for 74.00.324A, and not for cars with factory wireless CarPlay. Needs a USB Wi-Fi dongle with a Realtek RTL8811AU or RTL8821AU chip that stays in the USB port.' }
 }
 
 function tweakWarning (tweak, firmware) {
@@ -61,7 +64,7 @@ function tweakWarning (tweak, firmware) {
 /** 'ok', 'untested' (skipped by the car unless allowed) or 'unavailable'. */
 function tweakStatus (tweak, firmware) {
   if (!firmware) return 'ok'
-  if (firmware.group > (LAST_GROUP[tweak] || Infinity)) return 'unavailable'
+  if (firmware.group > (LAST_GROUP[tweak] || Infinity) || firmware.group < (FIRST_GROUP[tweak] || 0)) return 'unavailable'
   if (firmware.group === 8 && UNTESTED_ON_74.includes(tweak)) return 'untested'
   return 'ok'
 }

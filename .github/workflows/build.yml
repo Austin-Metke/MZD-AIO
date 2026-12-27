@@ -63,3 +63,4 @@ jobs:
             releases/*.zip
             releases/*.AppImage
             releases/*.deb
+            releases/screenshots/*.png

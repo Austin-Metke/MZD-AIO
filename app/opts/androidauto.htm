@@ -1,0 +1,47 @@
+<!--
+- MZD-AIO-TI
+-
+- Settings of the Wireless Android Auto Mod. They end up in its settings.txt,
+- the values are checked in lib/android-auto.js.
+-
+-->
+<div class="aa-settings">
+  <label for="aaBand">Wi-Fi band <small>Choose 2.4 GHz if the connection is unstable</small></label>
+  <select id="aaBand" ng-model="user.androidAuto.settings.wifi_band">
+    <option value="5">5 GHz</option>
+    <option value="2.4">2.4 GHz</option>
+  </select>
+  <label for="aaTouch">Touchscreen <small>"Also while driving" lifts Mazda's touch lockout for the whole screen, menus included, while Android Auto is connected. Local law may not allow it.</small></label>
+  <select id="aaTouch" ng-model="user.androidAuto.settings.touch">
+    <option value="driving">Also while driving</option>
+    <option value="parked">Only while parked</option>
+    <option value="off">Off, use the commander knob</option>
+  </select>
+  <label for="aaFps">Pictures per second <small>60 is smoother but sends more over Wi-Fi. Experimental.</small></label>
+  <select id="aaFps" ng-model="user.androidAuto.settings.video_fps">
+    <option value="30">30</option>
+    <option value="60">60</option>
+  </select>
+  <label for="aaVoice">Let voice replies finish <small>Keeps the last word of a reply or direction from being cut off. Experimental.</small></label>
+  <select id="aaVoice" ng-model="user.androidAuto.settings.voice_tail">
+    <option value="off">Off</option>
+    <option value="on">On</option>
+  </select>
+  <label for="aaLogs">Keep logs <small>The last three sessions, at most 6 MB in the car</small></label>
+  <select id="aaLogs" ng-model="user.androidAuto.settings.logs">
+    <option value="off">Off</option>
+    <option value="on">On</option>
+  </select>
+  <label for="aaCrash">Crash log <small>For when the system restarts by itself during a session</small></label>
+  <select id="aaCrash" ng-model="user.androidAuto.settings.crash_log">
+    <option value="off">Off</option>
+    <option value="on">On</option>
+  </select>
+  <label for="aaSsh">SSH over a USB Ethernet adapter <small>A way in for troubleshooting when the mod does not start. Only your key can log in.</small></label>
+  <select id="aaSsh" ng-model="user.androidAuto.settings.ethernet_ssh">
+    <option value="off">Off</option>
+    <option value="on">On</option>
+  </select>
+  <label for="aaKey" ng-if="user.androidAuto.settings.ethernet_ssh === 'on'">Your public key <small>One line, for example from id_ed25519.pub. Never the private key.</small></label>
+  <input type="text" id="aaKey" spellcheck="false" autocomplete="off" placeholder="ssh-ed25519 AAAA…" ng-if="user.androidAuto.settings.ethernet_ssh === 'on'" ng-model="user.androidAuto.sshKey">
+</div>

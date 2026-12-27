@@ -11,7 +11,7 @@ function addWizard ($scope, $location) {
     { title: 'Look', ids: ['background', 'colors', 'mainmenu', 'uistyle', 20, 13, 14, 15, 16] },
     { title: 'Menus', ids: [5, 6, 7, 8, 11, 12] },
     { title: 'Music and video', ids: [9, 10, 17, 21, 26] },
-    { title: 'Apps', ids: [19, 24, 25, 27, 28] },
+    { title: 'Apps', ids: ['androidAuto', 19, 24, 25, 27, 28] },
     { title: 'System', ids: ['wifi', 'sshbringback', 'backup', 'sdcid', 18] }
   ]
   const MAIN_INPUTS = { mainmenu: 'statusbarTweaks', uistyle: 'uistyleTweaks', backup: 'backupJCI' }
@@ -36,9 +36,28 @@ function addWizard ($scope, $location) {
   }
   const meter = { key: METER, id: METER, name: 'MZD Meter', help: 'An advanced speedometer app. Unfinished, only parts of it work.', risky: true }
 
+  const android = {
+    key: 'androidAuto',
+    id: 'androidAuto',
+    name: 'Wireless Android Auto',
+    risky: true,
+    help: `<h5>Wireless Android Auto</h5>Android Auto over 5 GHz Wi-Fi on the car's own screen. It connects by itself when you start the car.
+      <h5>What you need</h5><ul><li>Firmware 74.00.324A. Other versions are refused in the car.</li>
+      <li>A USB Wi-Fi dongle with a Realtek RTL8811AU or RTL8821AU chip. No other chip works. It stays in the USB port, so wired Android Auto and music from USB are not available meanwhile.</li>
+      <li>An Android phone with Android Auto, already paired with the car.</li>
+      <li>The dongle uses US Wi-Fi channels: only for use in the United States.</li></ul>
+      <h5>Good to know</h5><ul><li>This is version ${androidAuto.RELEASE.version}, a beta that has only been run on a 2016 CX-5.</li>
+      <li>It changes two startup files, and its uninstaller puts them back. There is no proven way to recover a system that no longer starts.</li>
+      <li>The same USB drive installs, updates and uninstalls it. Removing the AIO tweaks does not remove it unless you choose that in the car.</li></ul>
+      More about it: <a href="https://github.com/Austin-Metke/wireless-android-auto-mod">Wireless Android Auto Mod</a>`
+  }
+  // These are not in a list of ids: $scope.user has { inst, uninst } for each
+  const OWN = { [METER]: 'mzdmeter', androidAuto: 'androidAuto' }
+  const own = (item) => OWN[item.key] && $scope.user[OWN[item.key]]
+
   $scope.groups = GROUPS.map(({ title, ids }) => ({
     title,
-    items: ids.map((id) => id === METER ? meter : typeof id === 'string' ? mainItem(id) : optionItem(id)).filter(Boolean)
+    items: ids.map((id) => id === METER ? meter : id === 'androidAuto' ? android : typeof id === 'string' ? mainItem(id) : optionItem(id)).filter(Boolean)
   }))
   const items = $scope.groups.flatMap((group) => group.items)
   for (const item of items) item.summary = summary(item.help || '')
@@ -75,6 +94,7 @@ function addWizard ($scope, $location) {
     for (const item of items) {
       if ($scope.isOn(item) && $scope.status(item) === 'unavailable') $scope.toggle(item)
     }
+    if ($scope.status(android) === 'unavailable') $scope.user.androidAuto.uninst = false
     const { locked, latest } = $scope.firmware()
     if (locked) $scope.user.dataDump = false
     if (!latest) $scope.user.allowUntested = false
@@ -90,14 +110,14 @@ function addWizard ($scope, $location) {
 
   /* ---- Selection ---- */
   const list = (item) => item.main ? $scope.user.mainOps : $scope.user.options
-  $scope.isOn = (item) => item.id === METER ? $scope.user.mzdmeter.inst : list(item).includes(item.id)
-  $scope.isOff = (item) => item.id === METER ? $scope.user.mzdmeter.uninst : !item.main && list(item).includes(item.id + 100)
+  $scope.isOn = (item) => own(item) ? own(item).inst : list(item).includes(item.id)
+  $scope.isOff = (item) => own(item) ? own(item).uninst : !item.main && list(item).includes(item.id + 100)
   // remove: uninstall it from the car. Install and uninstall exclude each other.
   $scope.toggle = (item, remove = false) => {
-    if (item.id === METER) {
+    if (own(item)) {
       const key = remove ? 'uninst' : 'inst'
-      const on = !$scope.user.mzdmeter[key]
-      Object.assign($scope.user.mzdmeter, { inst: false, uninst: false }, { [key]: on })
+      const on = !own(item)[key]
+      Object.assign(own(item), { inst: false, uninst: false }, { [key]: on })
       return
     }
     const ids = list(item)
@@ -123,8 +143,23 @@ function addWizard ($scope, $location) {
     if (now.length !== last.length || now.some((item, index) => item !== last[index])) last = now
     return last
   }
-  $scope.hasOptions = () => items.some((item) => $scope.isOn(item) &&
+  $scope.hasOptions = () => $scope.isOn(android) || items.some((item) => $scope.isOn(item) &&
     (item.main ? MAIN_WITH_OPTIONS.includes(item.key) : ($scope.options.find((option) => Number(option.id) === item.id) || {}).extraOps))
+
+  /* ---- Wireless Android Auto ---- */
+  $scope.androidAuto = () => $scope.isOn(android) || $scope.isOff(android)
+  $scope.onlyAndroidAuto = () => $scope.androidAuto() && $scope.selected().length === 1
+  // Where a chosen tweak and the mod get in each other's way
+  $scope.androidAutoNotes = () => {
+    if (!$scope.isOn(android)) return []
+    const { options, androidAuto: { settings } } = $scope.user
+    return [
+      options.includes(18) && 'The swap file needs its USB drive in the car all the time, and so does the Wi-Fi dongle. Leave the swap file out if your car has only one free USB port.',
+      options.includes(17) && 'The video player reads videos from a USB drive. Unplug the Wi-Fi dongle before you start the car when you want to use it.',
+      options.includes(11) && 'Remove Message Replies ends with a factory reset, which can delete Wireless Android Auto. Install the tweaks first and Wireless Android Auto after the restart, or install it again.',
+      options.includes(1) && settings.touch !== 'driving' && 'The Touchscreen tweak keeps the car\'s own menus touchable while driving. Your choice for Android Auto only applies inside Android Auto.'
+    ].filter(Boolean)
+  }
 
   $scope.applyTheme = (save) => {
     document.documentElement.dataset.theme = $scope.user.darkMode ? 'dark' : 'light'

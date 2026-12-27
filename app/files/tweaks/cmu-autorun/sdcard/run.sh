@@ -46,7 +46,7 @@ if [ ${RUN_SS} = "1" ]; then
 fi
 
 if [ ${RUN_AA} = "1" ]; then
-  # Pass the wireless Android Auto sub-options through to the headunit module
+  # Pass the sub-options through to the Android Auto Headunit App
   export AA_WIFI=${AA_WIFI:-0}
   export AA_CARGPS=${AA_CARGPS:-0}
   export AA_REVGPS=${AA_REVGPS:-0}

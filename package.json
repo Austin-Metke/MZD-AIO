@@ -42,7 +42,7 @@
     "prebuild": "node build/target.js",
     "build": "electron-builder --publish never",
     "postbuild": "node build/target.js --clean",
-    "postinstall": "electron-builder install-app-deps && node scripts/fetch-color-schemes.js",
+    "postinstall": "electron-builder install-app-deps && node scripts/fetch-color-schemes.js && node scripts/fetch-android-auto-mod.js",
     "build:win": "npm run build -- --win",
     "build:mac": "npm run build -- --mac",
     "build:linux": "npm run build -- --linux"
@@ -90,6 +90,7 @@
     "extraResources": [
       "background-images/**/*",
       "color-schemes/**/*",
+      "android-auto-mod/**/*",
       "castscreenApp/*.apk"
     ],
     "compression": "normal",
