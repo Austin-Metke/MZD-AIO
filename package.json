@@ -90,7 +90,8 @@
     "extraResources": [
       "background-images/**/*",
       "color-schemes/**/*",
-      "castscreenApp/*.apk"
+      "castscreenApp/*.apk",
+      "LICENSE"
     ],
     "compression": "normal",
     "mac": {
@@ -133,6 +134,7 @@
     },
     "linux": {
       "category": "Utility",
+      "maintainer": "Austin Metke <Austin-Metke@users.noreply.github.com>",
       "executableName": "AIO",
       "synopsis": "Mazda All In One Tweaks Installer",
       "target": [
