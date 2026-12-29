@@ -1,0 +1,61 @@
+name: Draft a release
+
+# Run by hand from main: Actions > Draft a release > Run workflow.
+# It takes the installers "Test and build" made for this commit, checks that they hold
+# the same files as the source, and puts them in a draft release with the notes from
+# docs/releases. Nobody else sees a draft until you publish it on the releases page.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-release
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        run: |
+          version=$(jq -r .version package.json)
+          test -s "docs/releases/v$version.md" || { echo "::error::docs/releases/v$version.md is missing"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::There is already a release or a draft called v$version. Delete the draft or change the version."; exit 1
+          fi
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+      - name: Wait for the installers of this commit
+        run: |
+          for _ in $(seq 100); do
+            read -r id status conclusion < <(gh run list --workflow build.yml --commit "$GITHUB_SHA" --event push --limit 1 \
+              --json databaseId,status,conclusion --jq '.[0] | "\(.databaseId) \(.status) \(.conclusion)"')
+            echo "Run $id: $status $conclusion"
+            [ "$status" = completed ] && break
+            sleep 30
+          done
+          [ "$conclusion" = success ] || { echo "::error::Test and build has not passed for this commit"; exit 1; }
+          echo "RUN=$id" >> "$GITHUB_ENV"
+      - name: Get the installers
+        run: |
+          mkdir "$RUNNER_TEMP/installers" "$RUNNER_TEMP/work"
+          gh run download "$RUN" --dir "$RUNNER_TEMP/artifacts"
+          find "$RUNNER_TEMP/artifacts" -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -exec mv -t "$RUNNER_TEMP/installers" {} +
+          rm -r "$RUNNER_TEMP/artifacts"
+      - name: Check them against the source
+        run: python3 scripts/check-installers.py "$RUNNER_TEMP/installers" "$RUNNER_TEMP/work"
+      - name: Make the draft
+        run: |
+          cd "$RUNNER_TEMP/installers"
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "MZD-AIO ${TAG#v}" --notes-file "$GITHUB_WORKSPACE/docs/releases/$TAG.md" -- *
