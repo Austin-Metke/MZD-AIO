@@ -63,7 +63,7 @@ console.debug("speedcamfiles: "+hasSpeedCamFiles) */
 // Manage unhandled exceptions as early as possible
 process.on('uncaughtException', (e) => {
   console.error(`Caught unhandled exception: ${e}`)
-  dialog.showErrorBox('Caught unhandled exception: ' + (`${e}` || 'Unknown error message'), 'You can report this error to aio@mazdatweaks.com\nor open in issue in the repo https://github.com/Trevelopment/MZD-AIO')
+  dialog.showErrorBox('Caught unhandled exception: ' + (`${e}` || 'Unknown error message'), 'You can report this error at https://austin-metke.com/mzd-aio')
   app.quit()
 })
 lang = persistantData.get('lang', 'english')
@@ -276,6 +276,7 @@ function toggleFullScreen () {
 }
 // The short links on trevelopment.win no longer work
 const LINKS = {
+  feedback: 'https://austin-metke.com/#contact',
   copyleft: 'https://www.gnu.org/licenses/gpl-3.0.html',
   'cmu-autorun': 'https://github.com/Trevelopment/cmu-autorun',
   pullrequest: 'https://github.com/Austin-Metke/MZD-AIO/pulls',
