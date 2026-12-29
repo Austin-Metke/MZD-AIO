@@ -1,6 +1,6 @@
 # MZD-AIO-TI 2.9
 
-Download: [Releases](https://github.com/Austin-Metke/MZD-AIO/releases)
+Download: [Releases](https://github.com/Austin-Metke/MZD-AIO/releases). Each release says which file to pick and what to click when your computer warns you about it.
 
 ## MZD All In One tweaks Installer
 
@@ -26,7 +26,7 @@ Thanks also to:
 - **Miatafy** for [TouchTune](https://github.com/Miatafy/TouchTune), whose method starts the installation without a keyboard.
 - **Everyone who wrote the original tweaks.** They are named in the [list of original tweaks](#list-of-original-tweaks).
 
-Please report problems with this version [here](https://github.com/Austin-Metke/MZD-AIO/issues), not to the original project.
+Please report problems with this version [here](https://austin-metke.com/#contact), not to the original project.
 
 ## What's new in this fork
 
@@ -302,9 +302,9 @@ You need a USB drive of 8 to 32 GB, formatted as FAT32 with an MBR partition tab
 
 | System | Download | First start |
 | --- | --- | --- |
-| Windows 10 or newer | `MZD-AIO-TI-Setup-….exe` | The app is not signed. If SmartScreen stops it: **More info > Run anyway** |
-| macOS | `MZD-AIO-TI-…-mac-arm64.dmg` (Apple silicon) or `…-x64.dmg` (Intel) | The app is not notarized. Open it once, then allow it in **System Settings > Privacy & Security > Open Anyway** |
-| Linux | `.AppImage` or `.deb` | AppImage: make the file executable first |
+| Windows 10 or newer, 64-bit | `MZD-AIO-TI-Setup-….exe` | The app is not signed. If SmartScreen stops it: **More info > Run anyway**. Smart App Control does not let you allow a single app, use a different computer if it blocks this one |
+| macOS 13 or newer | `MZD-AIO-TI-…-mac-arm64.dmg` (Apple silicon) or `…-x64.dmg` (Intel) | The app is not notarized. Open it once and click **Done**, then allow it in **System Settings > Privacy & Security > Open Anyway** |
+| Linux | `.deb` (Ubuntu, Debian, Mint) or `.AppImage` | AppImage: make the file executable first |
 
 1. **Your car:** choose the firmware (in the car: Settings > System > About > Version Information).
 2. **Tweaks:** choose what to install or uninstall.
