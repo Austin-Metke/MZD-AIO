@@ -5,7 +5,8 @@ name: Draft a release
 # the same files as the source, and puts them in a draft release with the notes from
 # docs/releases. Nobody else sees a draft until you publish it on the releases page.
 on:
-  workflow_dispatch:
+  push:
+    branches: [release-test-tmp]
 
 permissions:
   contents: read
@@ -15,12 +16,11 @@ concurrency:
 
 jobs:
   draft:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:
       actions: read
-      contents: write
+      contents: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -54,6 +54,7 @@ jobs:
         run: python3 scripts/check-installers.py "$RUNNER_TEMP/installers" "$RUNNER_TEMP/work"
       - name: Make the draft
         run: |
+          gh() { echo "WOULD RUN gh"; printf '%s\n' "$@"; }
           cd "$RUNNER_TEMP/installers"
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
