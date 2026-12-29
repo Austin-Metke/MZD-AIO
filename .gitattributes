@@ -171,3 +171,9 @@ mksquashfs binary
 adb binary
 headunit binary
 *.so.* binary
+
+## THE APP AND THE FILES FOR THE CAR
+# Byte for byte on every system. The car runs Linux: with Windows line endings
+# scripts do not start and passwd is broken, and the Windows installer packs what Git checks out
+app/** -text
+LICENSE -text
